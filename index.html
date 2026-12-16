@@ -1,669 +1,123 @@
-/**
- * CCATT Advance Supply Inventory: Google Apps Script backend (version 2).
- * Per-location par levels, "stocked at" per item, and transfers between locations.
- * An older sheet is upgraded automatically the first time this version runs.
- */
-const ITEMS = 'Items', LOG = 'Log', ORDER = 'Order';
-const AREAS = ['Ridgeway', 'Darrio'];
-const STOCKED = ['Both', 'Ridgeway', 'Darrio'];
-const H = ['Barcode', 'Item', 'Ridgeway', 'Darrio', 'Par Ridgeway', 'Par Darrio', 'Stocked at', 'Unit', 'Unit cost', 'Supplier', 'Part # / NSN', 'Spot', 'Updated', 'Lead time (days)'];
-const USAGE_DAYS = 90;
-/** Link printed inside every QR code. To point a test copy at its own link, add a Script property APP_URL. */
-const LIVE_URL = 'https://script.google.com/macros/s/AKfycbxzhP8JduqimNVnlPnqV-weLe7LqaWPKN5QBCM4ClkRE64ppRIV8j0PiiP3WFi78YN-/exec';
-function appUrl_() { return str_(PropertiesService.getScriptProperties().getProperty('APP_URL')) || LIVE_URL; }
-/** Makes a barcode for an item that has none: the 13-digit NSN if it is free, otherwise the next CA00001-style code. */
-function autoBarcode_(v, partNo) {
-  const d = str_(partNo).replace(/\D/g, '');
-  if (d.length === 13 && find_(v, d) < 0) return d;
-  let max = 0;
-  for (let i = 1; i < v.length; i++) { const m = /^CA(\d{5})$/i.exec(str_(v[i][0])); if (m) max = Math.max(max, Number(m[1])); }
-  return 'CA' + String(max + 1).padStart(5, '0');
-}
-const LH = ['Time', 'Action', 'Location', 'Barcode', 'Item', 'Qty', 'After (location)', 'Combined total', 'By'];
-const C = { barcode: 0, name: 1, Ridgeway: 2, Darrio: 3, parRidgeway: 4, parDarrio: 5, stocked: 6, unit: 7, cost: 8, supplier: 9, partNo: 10, location: 11, updatedAt: 12, leadTime: 13 };
-const PARCOL = { Ridgeway: 4, Darrio: 5 };
-const NCOL = H.length;
-const ORDER_FORMULA = '=QUERY(Items!A1:L,"select B, A, K, J, C, D, C+D, E+F, (E+F)-(C+D), H, I, ((E+F)-(C+D))*I where B is not null and E+F > C+D order by J, B label C+D \'On hand\', E+F \'Par\', (E+F)-(C+D) \'Order qty\', ((E+F)-(C+D))*I \'Line total\'",1)';
-
-/** Serves the scanner page. */
-function doGet() {
-  setup();
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('CCATT Advance Supply Inventory')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
-}
-
-/** Creates or upgrades the tabs. Safe to run any time. */
-function setup() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let it = ss.getSheetByName(ITEMS);
-  if (!it) {
-    it = ss.insertSheet(ITEMS);
-    it.getRange(1, 1, 1, NCOL).setValues([H]).setFontWeight('bold');
-    it.setFrozenRows(1);
-    stockedDropdown_(it);
-  } else {
-    const head = it.getRange(1, 1, 1, Math.max(1, it.getLastColumn())).getValues()[0].map(String);
-    if (head[4] === 'Par (combined)' && head[6] !== 'Stocked at') {
-      // Version 1 sheet: add Par Darrio and Stocked at after the old par column.
-      it.insertColumnsAfter(5, 2);
-      it.getRange(1, 5, 1, 3).setValues([['Par Ridgeway', 'Par Darrio', 'Stocked at']]);
-      const n = it.getLastRow();
-      if (n > 1) {
-        const fill = [];
-        for (let i = 0; i < n - 1; i++) fill.push([0, 'Both']);
-        it.getRange(2, 6, n - 1, 2).setValues(fill);
-      }
-      stockedDropdown_(it);
-    }
-    if (str_(it.getRange(1, C.leadTime + 1).getValue()) !== H[C.leadTime]) {
-      it.getRange(1, C.leadTime + 1).setValue(H[C.leadTime]).setFontWeight('bold');
-    }
-  }
-  if (!ss.getSheetByName(LOG)) {
-    const sh = ss.insertSheet(LOG);
-    sh.getRange(1, 1, 1, LH.length).setValues([LH]).setFontWeight('bold');
-    sh.setFrozenRows(1);
-  }
-  let od = ss.getSheetByName(ORDER);
-  if (!od) od = ss.insertSheet(ORDER);
-  if (od.getRange('A1').getFormula() !== ORDER_FORMULA) od.getRange('A1').setFormula(ORDER_FORMULA);
-}
-function stockedDropdown_(sh) {
-  const rule = SpreadsheetApp.newDataValidation().requireValueInList(STOCKED, true).setAllowInvalid(true).build();
-  sh.getRange(2, C.stocked + 1, Math.max(1, sh.getMaxRows() - 1), 1).setDataValidation(rule);
-}
-
-/* ---------- helpers ---------- */
-function str_(v) { return v == null ? '' : String(v).trim(); }
-function txt_(v) { v = str_(v); return /^[=+\-@]/.test(v) || /^\d+$/.test(v) ? "'" + v : v; }
-function num_(v) { const n = Number(str_(v).replace(/[$,]/g, '')); return isFinite(n) && n > 0 ? n : 0; }
-function int_(v) { return Math.floor(num_(v)); }
-function time_(v) { return v instanceof Date ? v.getTime() : 0; }
-function stock_(v) { const s = str_(v).toLowerCase(); return s.charAt(0) === 'r' ? 'Ridgeway' : s.charAt(0) === 'd' ? 'Darrio' : 'Both'; }
-function obj_(r) {
-  return {
-    barcode: str_(r[0]), name: str_(r[1]),
-    qty: { Ridgeway: Number(r[2]) || 0, Darrio: Number(r[3]) || 0 },
-    par: { Ridgeway: Number(r[4]) || 0, Darrio: Number(r[5]) || 0 },
-    stocked: stock_(r[6]), unit: str_(r[7]), cost: Number(r[8]) || 0,
-    supplier: str_(r[9]), partNo: str_(r[10]), location: str_(r[11]), updatedAt: time_(r[12]),
-    leadTime: Number(r[13]) || 0
-  };
-}
-function rowFor_(o) {   // object -> sheet row; barcode forced to text so leading zeros stay
-  const st = stock_(o.stocked), q = o.qty || {}, p = o.par || {};
-  return ["'" + str_(o.barcode), txt_(o.name), int_(q.Ridgeway), int_(q.Darrio),
-    st === 'Darrio' ? 0 : int_(p.Ridgeway), st === 'Ridgeway' ? 0 : int_(p.Darrio), st,
-    txt_(o.unit), num_(o.cost), txt_(o.supplier), txt_(o.partNo), txt_(o.location), new Date(), int_(o.leadTime)];
-}
-function items_() {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ITEMS);
-  return { sh: sh, v: sh.getRange(1, 1, Math.max(1, sh.getLastRow()), NCOL).getValues() };
-}
-function find_(v, bc) {
-  bc = str_(bc);
-  for (let i = 1; i < v.length; i++) if (str_(v[i][0]) === bc) return i;
-  return -1;
-}
-function log_(action, area, barcode, name, qty, after, total, by) {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LOG);
-  sh.getRange(sh.getLastRow() + 1, 1, 1, LH.length)
-    .setValues([[new Date(), action, area, "'" + str_(barcode), txt_(name), qty, after, total, txt_(by)]]);
-}
-function locked_(fn) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try { return fn(); } finally { lock.releaseLock(); }
-}
-
-/** Units scanned out per barcode over the last USAGE_DAYS days (net of undone scan-outs). Cached 10 minutes. */
-function usage_() {
-  const cache = CacheService.getScriptCache();
-  try { const c = cache.get('usage'); if (c) return JSON.parse(c); } catch (e) {}
-  const lg = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LOG);
-  const n = lg.getLastRow(), now = Date.now(), DAY = 86400000, since = now - USAGE_DAYS * DAY;
-  const units = {};
-  let first = now;
-  if (n > 1) {
-    lg.getRange(2, 1, n - 1, 6).getValues().forEach(r => {
-      const t = time_(r[0]);
-      if (!t) return;
-      if (t < first) first = t;
-      if (t < since) return;
-      const act = str_(r[1]), loc = str_(r[2]), bc = str_(r[3]), q = Number(r[5]) || 0;
-      if (act === 'OUT') units[bc] = (units[bc] || 0) + q;
-      else if (act === 'UNDO' && loc.indexOf('>') < 0 && q > 0) units[bc] = (units[bc] || 0) - q;
-    });
-  }
-  Object.keys(units).forEach(k => { if (units[k] <= 0) delete units[k]; });
-  const out = { days: Math.max(14, Math.min(USAGE_DAYS, Math.ceil((now - first) / DAY))), units: units };
-  try { cache.put('usage', JSON.stringify(out), 600); } catch (e) {}
-  return out;
-}
-function usageChanged_() { try { CacheService.getScriptCache().remove('usage'); } catch (e) {} }
-
-/* ---------- admin PIN: set ADMIN_PIN in Project Settings > Script properties ---------- */
-function adminPin_() { return str_(PropertiesService.getScriptProperties().getProperty('ADMIN_PIN')); }
-function checkPin_(pin) {
-  const want = adminPin_();
-  if (!want) return;
-  const cache = CacheService.getScriptCache();
-  const fails = Number(cache.get('pinfails') || 0);
-  if (fails >= 5) throw new Error('Too many wrong PINs. Try again in 10 minutes.');
-  if (str_(pin) !== want) {
-    cache.put('pinfails', String(fails + 1), 600);
-    throw new Error('Wrong PIN');
-  }
-}
-function verifyPin(pin) { checkPin_(pin); return true; }
-
-/* ---------- called from the page ---------- */
-function getData() {
-  setup();
-  const v = items_().v;
-  const items = v.slice(1).filter(r => str_(r[0])).map(obj_);
-  const lg = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LOG);
-  const n = lg.getLastRow();
-  let log = [];
-  if (n > 1) {
-    const k = Math.min(100, n - 1);
-    log = lg.getRange(n - k + 1, 1, k, LH.length).getValues().reverse().map(r => ({
-      at: time_(r[0]), mode: str_(r[1]).toLowerCase(), area: str_(r[2]), barcode: str_(r[3]),
-      name: str_(r[4]), qty: Number(r[5]) || 0, after: Number(r[6]) || 0, total: Number(r[7]) || 0, by: str_(r[8])
-    }));
-  }
-  return { items: items, log: log, usage: usage_(), pinRequired: !!adminPin_(), appUrl: appUrl_() };
-}
-
-function scan(barcode, mode, area, qty, by) {
-  if (AREAS.indexOf(area) < 0) throw new Error('Unknown location: ' + area);
-  qty = Math.max(1, int_(qty));
-  return locked_(() => {
-    const { sh, v } = items_();
-    const i = find_(v, barcode);
-    if (i < 0) return { unknown: true };
-    const r = v[i], col = C[area], before = Number(r[col]) || 0;
-    let after = mode === 'out' ? before - qty : before + qty;
-    const short = after < 0;
-    if (short) after = 0;
-    r[col] = after; r[12] = new Date();
-    sh.getRange(i + 1, col + 1).setValue(after);
-    sh.getRange(i + 1, 13).setValue(r[12]);
-    const total = (Number(r[2]) || 0) + (Number(r[3]) || 0);
-    log_(mode === 'out' ? 'OUT' : 'IN', area, r[0], r[1], Math.abs(after - before), after, total, by);
-    if (mode === 'out') usageChanged_();
-    outAlert_(r, area, before, after);
-    return { item: obj_(r), before: before, after: after, total: total, short: short };
-  });
-}
-
-/** Batch mode: scans a whole list in or out at one location in one go. list: [{barcode, qty}] */
-function scanBatch(list, mode, area, by) {
-  if (AREAS.indexOf(area) < 0) throw new Error('Unknown location: ' + area);
-  if (mode !== 'in' && mode !== 'out') throw new Error('Batch works with Scan in or Scan out');
-  return locked_(() => {
-    const { sh, v } = items_();
-    const col = C[area], now = new Date(), logRows = [];
-    const out = (list || []).map(o => {
-      const i = find_(v, o.barcode), q = Math.max(1, int_(o.qty));
-      if (i < 0) return { barcode: str_(o.barcode), unknown: true };
-      const r = v[i], before = Number(r[col]) || 0;
-      let after = mode === 'out' ? before - q : before + q;
-      const short = after < 0;
-      if (short) after = 0;
-      r[col] = after; r[12] = now;
-      sh.getRange(i + 1, 3, 1, 2).setValues([[r[2], r[3]]]);
-      sh.getRange(i + 1, 13).setValue(now);
-      const total = (Number(r[2]) || 0) + (Number(r[3]) || 0);
-      logRows.push([now, mode === 'out' ? 'OUT' : 'IN', area, "'" + str_(r[0]), txt_(r[1]), Math.abs(after - before), after, total, txt_(by) + ' (batch)']);
-      outAlert_(r, area, before, after);
-      return { barcode: str_(r[0]), item: obj_(r), before: before, after: after, total: total, short: short, qty: Math.abs(after - before) };
-    });
-    if (logRows.length) {
-      const lg = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LOG);
-      lg.getRange(lg.getLastRow() + 1, 1, logRows.length, LH.length).setValues(logRows);
-    }
-    if (mode === 'out') usageChanged_();
-    return out;
-  });
-}
-
-/* ---------- out-of-stock alerts: queued as they happen, emailed every 10 minutes ---------- */
-function outAlert_(r, area, before, after) {
-  try {
-    if (!(before > 0 && after <= 0)) return;
-    const st = stock_(r[6]);
-    if (st !== 'Both' && st !== area) return;
-    if (!(Number(r[PARCOL[area]]) > 0)) return;
-    const p = props_(); let q = [];
-    try { q = JSON.parse(p.getProperty('ALERTQ') || '[]'); } catch (e) {}
-    const bc = str_(r[0]);
-    if (!q.some(x => x.b === bc && x.a === area)) q.push({ b: bc, a: area, t: Date.now() });
-    p.setProperty('ALERTQ', JSON.stringify(q.slice(-200)));
-  } catch (e) {}
-}
-function alertJob() {
-  const p = props_(); let q = [];
-  try { q = JSON.parse(p.getProperty('ALERTQ') || '[]'); } catch (e) {}
-  if (!q.length) return;
-  p.deleteProperty('ALERTQ');
-  const s = settings_();
-  if (!s.alertsOn || !s.recipients.length) return;
-  const v = items_().v, rows = [];
-  q.forEach(x => {
-    const i = find_(v, x.b); if (i < 0) return;
-    const r = v[i], o = AREAS.filter(a => a !== x.a)[0];
-    if ((Number(r[C[x.a]]) || 0) > 0) return;   // already restocked
-    rows.push({ name: str_(r[1]), bc: str_(r[0]), at: x.a, other: o, otherQty: Number(r[C[o]]) || 0, par: Number(r[PARCOL[x.a]]) || 0 });
-  });
-  if (!rows.length) return;
-  const url = appUrl_();
-  const html = '<div style="font:14px/1.5 Arial,sans-serif;color:#111;max-width:640px">' +
-    '<div style="background:#111113;color:#fff;padding:14px 18px;border-bottom:4px solid #c8102e"><b style="font-size:18px">CCATT Advance Supply Inventory</b><br><span style="color:#f2c230">Out of stock alert</span></div>' +
-    '<p>' + rows.length + ' item' + (rows.length === 1 ? ' has' : 's have') + ' just run out:</p><table style="border-collapse:collapse;width:100%">' +
-    '<tr style="background:#f1f1f1"><th align="left" style="padding:6px">Item</th><th align="left" style="padding:6px">Out at</th><th align="right" style="padding:6px">Par</th><th align="left" style="padding:6px">Other site</th></tr>' +
-    rows.map(x => '<tr><td style="padding:6px;border-bottom:1px solid #ddd">' + esc_(x.name) + '<br><span style="color:#666;font-size:12px">' + esc_(x.bc) + '</span></td><td style="padding:6px;border-bottom:1px solid #ddd;color:#b3261e"><b>' + esc_(x.at) + '</b></td><td align="right" style="padding:6px;border-bottom:1px solid #ddd">' + x.par + '</td><td style="padding:6px;border-bottom:1px solid #ddd">' + (x.otherQty > 0 ? esc_(x.other) + ' has ' + x.otherQty + ': move some over' : '<b>None at ' + esc_(x.other) + ': order</b>') + '</td></tr>').join('') +
-    '</table>' + (url ? '<p style="margin-top:18px"><a href="' + esc_(url) + '" style="background:#111113;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:700">Open the inventory</a></p>' : '') +
-    '<p style="color:#777;font-size:12px">Sent automatically within 10 minutes of an item reaching zero. Turn alerts off under Reports &amp; backups.</p></div>';
-  MailApp.sendEmail({ to: s.recipients.join(','), subject: 'CCATT supply alert: ' + (rows.length === 1 ? rows[0].name + ' is out at ' + rows[0].at : rows.length + ' items out of stock'), htmlBody: html, name: 'CCATT Advance Supply Inventory' });
-}
-
-/** Moves stock between locations. list: [{barcode, qty}]. Moves only what the source has. */
-function transfer(list, from, to, by) {
-  if (AREAS.indexOf(from) < 0 || AREAS.indexOf(to) < 0 || from === to) throw new Error('Pick two different locations');
-  return locked_(() => {
-    const { sh, v } = items_();
-    return (list || []).map(o => {
-      const i = find_(v, o.barcode), want = Math.max(1, int_(o.qty));
-      if (i < 0) return { barcode: str_(o.barcode), unknown: true };
-      const r = v[i], have = Number(r[C[from]]) || 0, moved = Math.min(want, have);
-      if (moved > 0) {
-        r[C[from]] = have - moved;
-        r[C[to]] = (Number(r[C[to]]) || 0) + moved;
-        r[12] = new Date();
-        sh.getRange(i + 1, 3, 1, 2).setValues([[r[2], r[3]]]);
-        sh.getRange(i + 1, 13).setValue(r[12]);
-        log_('TRANSFER', from + ' > ' + to, r[0], r[1], moved, r[C[to]], (Number(r[2]) || 0) + (Number(r[3]) || 0), by);
-        outAlert_(r, from, have, have - moved);
-      }
-      return { barcode: str_(r[0]), item: obj_(r), want: want, moved: moved };
-    });
-  });
-}
-
-/** Count mode (cadre only): sets the shelf count at one location and logs the difference. */
-function count(barcode, area, n, by, pin) {
-  checkPin_(pin);
-  if (AREAS.indexOf(area) < 0) throw new Error('Unknown location: ' + area);
-  n = Math.max(0, Math.floor(Number(n) || 0));
-  return locked_(() => {
-    const { sh, v } = items_();
-    const i = find_(v, barcode);
-    if (i < 0) return { unknown: true };
-    const r = v[i], col = C[area], before = Number(r[col]) || 0;
-    r[col] = n; r[12] = new Date();
-    sh.getRange(i + 1, col + 1).setValue(n);
-    sh.getRange(i + 1, 13).setValue(r[12]);
-    const total = (Number(r[2]) || 0) + (Number(r[3]) || 0);
-    log_('COUNT', area, r[0], r[1], n - before, n, total, by);
-    outAlert_(r, area, before, n);
-    return { item: obj_(r), before: before, after: n, diff: n - before, total: total };
-  });
-}
-
-/** Reverses one earlier scan or transfer by the amount it changed. a: {kind:'scan'|'xfer', barcode, qty, area, mode, from, to} */
-function undo(a, by) {
-  return locked_(() => {
-    const { sh, v } = items_();
-    const i = find_(v, a.barcode);
-    if (i < 0) throw new Error('That item is no longer in the sheet');
-    const r = v[i], n = Math.max(0, int_(a.qty));
-    const save = () => {
-      r[12] = new Date();
-      sh.getRange(i + 1, 3, 1, 2).setValues([[r[2], r[3]]]);
-      sh.getRange(i + 1, 13).setValue(r[12]);
-      return (Number(r[2]) || 0) + (Number(r[3]) || 0);
-    };
-    if (a.kind === 'count') {
-      checkPin_(a.pin);
-      if (AREAS.indexOf(a.area) < 0) throw new Error('Unknown location');
-      const col = C[a.area], cur = Number(r[col]) || 0, d = Math.floor(Number(a.diff) || 0);
-      const nv = Math.max(0, cur - d);
-      r[col] = nv;
-      const total = save();
-      log_('UNDO COUNT', a.area, r[0], r[1], nv - cur, nv, total, by);
-      return { item: obj_(r), qty: Math.abs(nv - cur), after: nv };
-    }
-    if (a.kind === 'xfer') {
-      if (AREAS.indexOf(a.from) < 0 || AREAS.indexOf(a.to) < 0 || a.from === a.to) throw new Error('Unknown transfer');
-      const back = Math.min(n, Number(r[C[a.to]]) || 0);
-      r[C[a.to]] = (Number(r[C[a.to]]) || 0) - back;
-      r[C[a.from]] = (Number(r[C[a.from]]) || 0) + back;
-      const total = save();
-      log_('UNDO', a.to + ' > ' + a.from, r[0], r[1], back, r[C[a.from]], total, by);
-      return { item: obj_(r), qty: back };
-    }
-    if (AREAS.indexOf(a.area) < 0) throw new Error('Unknown location');
-    const col = C[a.area], cur = Number(r[col]) || 0;
-    const nv = a.mode === 'out' ? cur + n : Math.max(0, cur - n);
-    r[col] = nv;
-    const total = save();
-    log_('UNDO', a.area, r[0], r[1], nv - cur, nv, total, by);
-    usageChanged_();
-    return { item: obj_(r), qty: Math.abs(nv - cur) };
-  });
-}
-
-function saveItem(it, oldBarcode, by, pin) {
-  checkPin_(pin);
-  const name = str_(it.name);
-  if (!name) throw new Error('An item name is needed');
-  it.qty = it.qty || {}; it.par = it.par || {};
-  return locked_(() => {
-    const { sh, v } = items_();
-    let bc = str_(it.barcode);
-    if (!bc) { bc = autoBarcode_(v, it.partNo); it.barcode = bc; }
-    const i = find_(v, oldBarcode || bc), j = find_(v, bc);
-    if (j >= 0 && j !== i) throw new Error('That barcode is already used by ' + v[j][1]);
-    const row = rowFor_(it);
-    const q = { Ridgeway: row[2], Darrio: row[3] }, total = q.Ridgeway + q.Darrio;
-    if (i >= 0) {
-      AREAS.forEach(a => {
-        const was = Number(v[i][C[a]]) || 0;
-        if (was !== q[a]) log_('ADJUST', a, bc, name, q[a] - was, q[a], total, by);
-      });
-      sh.getRange(i + 1, 1, 1, NCOL).setValues([row]);
-    } else {
-      sh.getRange(v.length + 1, 1, 1, NCOL).setValues([row]);
-      AREAS.forEach(a => { if (q[a]) log_('IN', a, bc, name, q[a], q[a], total, by); });
-    }
-    const out = obj_(row);
-    ['barcode', 'name', 'unit', 'supplier', 'partNo', 'location'].forEach(k => out[k] = str_(it[k]));
-    return out;
-  });
-}
-
-function deleteItem(barcode, by, pin) {
-  checkPin_(pin);
-  return locked_(() => {
-    const { sh, v } = items_();
-    const i = find_(v, barcode);
-    if (i < 0) return false;
-    log_('DELETE', '', barcode, v[i][1], 0, 0, 0, by);
-    sh.deleteRow(i + 1);
-    return true;
-  });
-}
-
-/** rows: [{barcode, name, ridgeway, darrio, parRidgeway, parDarrio, stocked, unit, cost, supplier, partNo, location}]
- *  Blank fields leave the existing value. */
-function importRows(rows, by, pin) {
-  checkPin_(pin);
-  autoBackup_('Before import');
-  return locked_(() => {
-    const { sh, v } = items_();
-    let n = 0;
-    (rows || []).forEach(o => {
-      let bc = str_(o.barcode), i = -1;
-      if (!bc) {   // no barcode: update the item with the same name, or add it with a new barcode
-        const nm = str_(o.name).toLowerCase();
-        if (!nm) return;
-        for (let k = 1; k < v.length; k++) if (str_(v[k][1]).toLowerCase() === nm) { i = k; break; }
-        if (i < 0) bc = autoBarcode_(v, o.partNo);
-      } else i = find_(v, bc);
-      if (i < 0) { if (!str_(o.name)) return; v.push([bc, '', 0, 0, 0, 0, 'Both', '', 0, '', '', '', '', 0]); i = v.length - 1; }
-      const r = v[i];
-      const set = (k, col, f) => { if (o[k] != null && str_(o[k]) !== '') r[col] = f(o[k]); };
-      set('name', C.name, str_); set('ridgeway', C.Ridgeway, int_); set('darrio', C.Darrio, int_);
-      set('parRidgeway', C.parRidgeway, int_); set('parDarrio', C.parDarrio, int_); set('stocked', C.stocked, stock_);
-      set('unit', C.unit, str_); set('cost', C.cost, num_); set('supplier', C.supplier, str_);
-      set('partNo', C.partNo, str_); set('location', C.location, str_); set('leadTime', C.leadTime, int_);
-      r[12] = new Date();
-      n++;
-    });
-    if (v.length > 1) {
-      const out = v.slice(1).map(r => {
-        const row = rowFor_(obj_(r));
-        row[12] = r[12] || new Date();
-        return row;
-      });
-      sh.getRange(2, 1, out.length, NCOL).setValues(out);
-    }
-    log_('IMPORT', '', '', n + ' rows', n, 0, 0, by);
-    return n;
-  });
-}
-
-/* ======================================================================
- * Weekly email report and automatic backups
- * Run setupAutomation() once from the Apps Script editor to approve
- * email and Drive access. Settings are managed on the page (PIN).
- * ====================================================================== */
-const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
-const KEEP_BACKUPS = 12;
-const BACKUP_FOLDER = 'CCATT Supply Inventory Backups';
-
-function props_() { return PropertiesService.getScriptProperties(); }
-function settings_() {
-  let s = {};
-  try { s = JSON.parse(props_().getProperty('SETTINGS') || '{}'); } catch (e) {}
-  return {
-    emailOn: s.emailOn !== false, recipients: Array.isArray(s.recipients) ? s.recipients : [],
-    day: DAYS.indexOf(s.day) >= 0 ? s.day : 'MONDAY', hour: s.hour >= 0 && s.hour <= 23 ? Math.floor(s.hour) : 7,
-    backupsOn: s.backupsOn !== false, alertsOn: s.alertsOn !== false
-  };
-}
-function fmt_(d, f) { return Utilities.formatDate(d, Session.getScriptTimeZone(), f); }
-
-/** Run once from the editor (select setupAutomation, click Run) to approve email/Drive access and schedule the weekly job. */
-function setupAutomation() {
-  MailApp.getRemainingDailyQuota();
-  backupFolder_();
-  reschedule_(settings_());
-  return 'Ready. Weekly job: ' + settings_().day + ' at ' + settings_().hour + ':00 (' + Session.getScriptTimeZone() + ')';
-}
-function reschedule_(s) {
-  ScriptApp.getProjectTriggers().forEach(t => { const f = t.getHandlerFunction(); if (f === 'weeklyJob' || f === 'alertJob') ScriptApp.deleteTrigger(t); });
-  if (s.alertsOn && s.recipients.length) ScriptApp.newTrigger('alertJob').timeBased().everyMinutes(10).create();
-  if ((s.emailOn && s.recipients.length) || s.backupsOn) {
-    ScriptApp.newTrigger('weeklyJob').timeBased().onWeekDay(ScriptApp.WeekDay[s.day]).atHour(s.hour).create();
-  }
-}
-/** Runs on the weekly schedule. */
-function weeklyJob() {
-  const s = settings_();
-  if (s.emailOn && s.recipients.length) sendReport_(s.recipients);
-  if (s.backupsOn) backup_('Weekly');
-}
-
-/* ---------- page: Reports & backups (PIN) ---------- */
-function getSettings(pin) {
-  checkPin_(pin);
-  const p = props_();
-  return Object.assign(settings_(), {
-    tz: Session.getScriptTimeZone(), lastEmail: Number(p.getProperty('LAST_EMAIL') || 0),
-    lastBackup: Number(p.getProperty('LAST_BACKUP') || 0), backups: listBackups_(),
-    scheduled: ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'weeklyJob'),
-    alertsScheduled: ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'alertJob')
-  });
-}
-function saveSettings(s, pin) {
-  checkPin_(pin);
-  const list = String((s && s.recipients) || '').split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
-  const bad = list.filter(x => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
-  if (bad.length) throw new Error('Check this email address: ' + bad[0]);
-  const out = {
-    emailOn: !!s.emailOn, recipients: list, day: DAYS.indexOf(s.day) >= 0 ? s.day : 'MONDAY',
-    hour: Math.min(23, Math.max(0, Math.floor(Number(s.hour) || 0))), backupsOn: !!s.backupsOn,
-    alertsOn: !!s.alertsOn
-  };
-  props_().setProperty('SETTINGS', JSON.stringify(out));
-  reschedule_(out);
-  return getSettings(pin);
-}
-function sendTestEmail(pin) {
-  checkPin_(pin);
-  const s = settings_();
-  if (!s.recipients.length) throw new Error('Add at least one recipient and save first');
-  sendReport_(s.recipients);
-  return getSettings(pin);
-}
-function backupNow(pin) {
-  checkPin_(pin);
-  backup_('Manual');
-  return getSettings(pin);
-}
-
-/* ---------- backups ---------- */
-function backupFolder_() {
-  const p = props_(), id = p.getProperty('BACKUP_FOLDER_ID');
-  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) {} }
-  const f = DriveApp.createFolder(BACKUP_FOLDER);
-  p.setProperty('BACKUP_FOLDER_ID', f.getId());
-  return f;
-}
-function backupFiles_() {
-  const it = backupFolder_().getFiles(), out = [];
-  while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) out.push(f); }
-  return out.sort((a, b) => b.getDateCreated().getTime() - a.getDateCreated().getTime());
-}
-function backup_(reason) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet(), now = new Date();
-  const name = ss.getName() + ' backup ' + fmt_(now, 'yyyy-MM-dd HHmm') + ' (' + reason + ')';
-  DriveApp.getFileById(ss.getId()).makeCopy(name, backupFolder_());
-  backupFiles_().slice(KEEP_BACKUPS).forEach(f => f.setTrashed(true));
-  props_().setProperty('LAST_BACKUP', String(now.getTime()));
-}
-/** Backup before an import, at most once every 30 minutes; never blocks the import. */
-function autoBackup_(reason) {
-  try {
-    const p = props_(), last = Number(p.getProperty('LAST_AUTO_BACKUP') || 0);
-    if (Date.now() - last < 30 * 60000) return;
-    backup_(reason);
-    p.setProperty('LAST_AUTO_BACKUP', String(Date.now()));
-  } catch (e) { console.log('Backup skipped: ' + e); }
-}
-function listBackups_() {
-  try { return backupFiles_().map(f => ({ name: f.getName(), url: f.getUrl(), at: f.getDateCreated().getTime() })); }
-  catch (e) { return []; }
-}
-
-/* ---------- weekly report ---------- */
-function report_() {
-  const items = items_().v.slice(1).filter(r => str_(r[0])).map(obj_);
-  const u = usage_(), days = u.days || 90, SAFETY = 14, COVER = 30;
-  const at = (it, a) => it.stocked === 'Both' || it.stocked === a;
-  const q = (it, a) => it.qty[a] || 0, p = (it, a) => at(it, a) ? (it.par[a] || 0) : 0;
-  const low = (it, a) => at(it, a) && p(it, a) > 0 && q(it, a) < p(it, a);
-  const out = (it, a) => at(it, a) && p(it, a) > 0 && q(it, a) === 0;
-  const tot = it => q(it, 'Ridgeway') + q(it, 'Darrio'), ptot = it => p(it, 'Ridgeway') + p(it, 'Darrio');
-  const use = it => {
-    const n = u.units[it.barcode] || 0, rate = n / days, left = rate > 0 ? tot(it) / rate : Infinity, lead = it.leadTime || 0;
-    return { n: n, rate: rate, left: left, early: rate > 0 && left <= lead + SAFETY,
-      sugg: Math.max(0, ptot(it) - tot(it), Math.ceil(rate * (lead + SAFETY + COVER)) - tot(it)) };
-  };
-  const byName = (a, b) => a.name.localeCompare(b.name);
-  const restock = items.filter(it => low(it, 'Ridgeway')).sort(byName).map(it => {
-    const need = p(it, 'Ridgeway') - q(it, 'Ridgeway'), has = q(it, 'Darrio');
-    return { name: it.name, nsn: it.partNo || it.barcode, have: q(it, 'Ridgeway'), par: p(it, 'Ridgeway'), need: need, darrio: has, move: Math.min(need, has) };
-  });
-  const order = items.map(it => ({ it: it, u: use(it) })).filter(o => ptot(o.it) > tot(o.it) || o.u.early).map(o => {
-    const it = o.it, need = Math.max(0, ptot(it) - tot(it)), qty = o.u.early ? Math.max(need, o.u.sugg) : need;
-    return { name: it.name, nsn: it.partNo || it.barcode, supplier: it.supplier, onHand: tot(it), par: ptot(it), qty: qty, unit: it.unit,
-      cost: it.cost, line: qty * (it.cost || 0), early: o.u.early, runOut: o.u.left === Infinity ? null : new Date(Date.now() + o.u.left * 864e5) };
-  }).sort((a, b) => (b.early - a.early) || byName(a, b));
-  const outs = items.filter(it => out(it, 'Ridgeway') || out(it, 'Darrio')).sort(byName)
-    .map(it => ({ name: it.name, nsn: it.partNo || it.barcode, where: ['Ridgeway', 'Darrio'].filter(a => out(it, a)).join(' and ') }));
-  const high = items.map(it => ({ it: it, u: use(it) })).filter(o => o.u.n > 0).sort((a, b) => b.u.n - a.u.n).slice(0, 10)
-    .map(o => ({ name: o.it.name, used: o.u.n, perWeek: o.u.rate * 7, left: o.u.left, early: o.u.early }));
-  return {
-    items: items.length, rwLow: restock.length, dLow: items.filter(it => low(it, 'Darrio')).length, outs: outs, restock: restock,
-    order: order, orderTotal: order.reduce((s, o) => s + o.line, 0), early: order.filter(o => o.early).length, high: high, days: days
-  };
-}
-function esc_(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-function money_(n) { return '$' + (Number(n) || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-function reportHtml_(r, url) {
-  const th = 'style="text-align:left;padding:6px 8px;background:#f1f3f5;color:#5f6b76;font-size:12px;border-bottom:1px solid #dfe4e8"';
-  const td = 'style="padding:6px 8px;border-bottom:1px solid #eceff1;font-size:13px;vertical-align:top"';
-  const tn = 'style="padding:6px 8px;border-bottom:1px solid #eceff1;font-size:13px;text-align:right;white-space:nowrap"';
-  const MAX = 40;
-  const table = (heads, rows, f) => rows.length ? '<table cellspacing="0" cellpadding="0" style="border-collapse:collapse;width:100%;margin:6px 0 4px">' +
-    '<tr>' + heads.map(h => h.charAt(0) === '>' ? '<th ' + th.replace('text-align:left', 'text-align:right') + '>' + h.slice(1) + '</th>' : '<th ' + th + '>' + h + '</th>').join('') + '</tr>' + rows.slice(0, MAX).map(f).join('') + '</table>' +
-    (rows.length > MAX ? '<div style="font-size:12px;color:#5f6b76">and ' + (rows.length - MAX) + ' more on the inventory page</div>' : '') : '<div style="font-size:13px;color:#5f6b76">None this week.</div>';
-  const h2 = t => '<h2 style="font-size:16px;margin:22px 0 4px;color:#111113">' + t + '</h2>';
-  const tile = (label, val, color) => '<td style="padding:10px 12px;border:1px solid #dfe4e8;border-radius:8px;background:#fff"><div style="font-size:11.5px;color:#5f6b76">' + label + '</div><div style="font-size:22px;font-weight:700;color:' + color + '">' + val + '</div></td>';
-  const nm = (n, s) => esc_(n) + '<div style="font-size:11.5px;color:#5f6b76">' + esc_(s) + '</div>';
-  const days = n => n === Infinity ? '-' : n > 365 ? '365+' : String(Math.floor(n));
-  return '<div style="font-family:Arial,Helvetica,sans-serif;color:#17202a;max-width:760px">' +
-    '<div style="background:#111113;color:#fff;padding:14px 18px;border-bottom:3px solid #c8102e"><div style="font-size:18px;font-weight:700">CCATT Advance Supply Inventory</div>' +
-    '<div style="font-size:13px;color:#f2c230">Weekly update &middot; ' + esc_(fmt_(new Date(), 'EEEE, MMMM d, yyyy')) + '</div></div>' +
-    '<div style="padding:12px 4px">' +
-    '<table cellspacing="8" cellpadding="0" style="width:100%"><tr>' + tile('Ridgeway below par', r.rwLow, '#9a5b00') + tile('Darrio below par', r.dLow, '#9a5b00') +
-    tile('Out of stock', r.outs.length, '#b42318') + tile('To order', money_(r.orderTotal), '#111113') + '</tr></table>' +
-    h2('Restock Ridgeway from Darrio (' + r.restock.length + ')') +
-    table(['Item', '>Ridgeway', '>Need', '>Darrio has', '>Move'], r.restock, x => '<tr><td ' + td + '>' + nm(x.name, x.nsn) + '</td><td ' + tn + '>' + x.have + ' / ' + x.par + '</td><td ' + tn + '><b>' + x.need + '</b></td><td ' + tn + '>' + x.darrio + '</td><td ' + tn + '>' + (x.move > 0 ? '<b>' + x.move + '</b>' : '<span style="color:#b42318">Order</span>') + '</td></tr>') +
-    h2('To order (' + r.order.length + ' lines' + (r.early ? ', ' + r.early + ' flagged Order early' : '') + ')') +
-    table(['Item', '>On hand / par', '>Order', '>Line'], r.order, x => '<tr><td ' + td + '>' + nm(x.name, x.nsn + (x.supplier ? ' · ' + x.supplier : '')) +
-      (x.early ? '<div style="font-size:11.5px;color:#5b3fa6;font-weight:700">Order early' + (x.runOut ? ': runs out ~' + esc_(fmt_(x.runOut, 'MMM d')) : '') + '</div>' : '') + '</td><td ' + tn + '>' + x.onHand + ' / ' + x.par + '</td><td ' + tn + '><b>' + x.qty + '</b> ' + esc_(x.unit) + '</td><td ' + tn + '>' + money_(x.line) + '</td></tr>') +
-    (r.order.length ? '<div style="text-align:right;font-size:14px;font-weight:700;margin-top:4px">Total ' + money_(r.orderTotal) + '</div>' : '') +
-    h2('Out of stock (' + r.outs.length + ')') +
-    table(['Item', 'Out at'], r.outs, x => '<tr><td ' + td + '>' + nm(x.name, x.nsn) + '</td><td ' + td + '>' + esc_(x.where) + '</td></tr>') +
-    h2('High use, last ' + r.days + ' days') +
-    table(['Item', '>Used', '>Per week', '>Days left'], r.high, x => '<tr><td ' + td + '>' + esc_(x.name) + (x.early ? ' <span style="color:#5b3fa6;font-weight:700;font-size:11.5px">Order early</span>' : '') + '</td><td ' + tn + '>' + x.used + '</td><td ' + tn + '>' + x.perWeek.toFixed(1) + '</td><td ' + tn + '>' + days(x.left) + '</td></tr>') +
-    (url ? '<p style="margin-top:22px"><a href="' + esc_(url) + '" style="background:#111113;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:700">Open the inventory</a></p>' : '') +
-    '<p style="font-size:11.5px;color:#5f6b76;margin-top:18px">Sent automatically by the CCATT Advance Supply Inventory. ' + r.items + ' items tracked. Change recipients or the schedule under Reports &amp; backups on the inventory page.</p>' +
-    '</div></div>';
-}
-function sendReport_(to) {
-  const r = report_();
-  let url = '';
-  try { url = appUrl_(); } catch (e) {}
-  MailApp.sendEmail({
-    to: to.join(','), name: 'CCATT Advance Supply Inventory',
-    subject: 'CCATT supply update ' + fmt_(new Date(), 'MMM d') + ': ' + r.rwLow + ' to restock at Ridgeway, ' + r.order.length + ' to order',
-    htmlBody: reportHtml_(r, url)
-  });
-  props_().setProperty('LAST_EMAIL', String(Date.now()));
-}
-
-/* ======================================================================
- * Analytics (cadre, PIN): what was used, restocked and moved in a date range
- * ====================================================================== */
-function getAnalytics(from, to, pin) {
-  checkPin_(pin);
-  from = Number(from) || 0; to = Number(to) || Date.now();
-  const v = items_().v, cost = {}, names = {};
-  for (let i = 1; i < v.length; i++) { const b = str_(v[i][0]); cost[b] = Number(v[i][8]) || 0; names[b] = str_(v[i][1]); }
-  const lg = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LOG), n = lg.getLastRow();
-  const per = {}, weeks = {}, people = {};
-  let first = 0;
-  const item = (b, nm) => per[b] || (per[b] = { barcode: b, name: names[b] || nm, cost: cost[b] || 0, outR: 0, outD: 0, inR: 0, inD: 0, moved: 0, adj: 0 });
-  const wk = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
-  if (n > 1) {
-    lg.getRange(2, 1, n - 1, LH.length).getValues().forEach(r => {
-      const t = time_(r[0]); if (!t) return;
-      if (!first || t < first) first = t;
-      if (t < from || t > to) return;
-      const act = str_(r[1]), loc = str_(r[2]), b = str_(r[3]), q = Number(r[5]) || 0, who = str_(r[8]).replace(/ \(batch\)$/, '');
-      if (!b) return;
-      const it = item(b, str_(r[4])), side = loc === 'Darrio' ? 'D' : 'R';
-      let used = 0;
-      if (act === 'OUT') used = q;
-      else if (act === 'UNDO' && loc.indexOf('>') < 0) { if (q > 0) used = -q; else it['in' + side] += q; }
-      else if (act === 'IN') it['in' + side] += q;
-      else if (act === 'TRANSFER') it.moved += q;
-      else if (act === 'UNDO') it.moved -= q;
-      else if (act === 'COUNT' || act === 'UNDO COUNT' || act === 'ADJUST') it.adj += q;
-      if (used) { it['out' + side] += used; const w = wk(t); const W = weeks[w] || (weeks[w] = { start: w, units: 0, cost: 0 }); W.units += used; W.cost += used * it.cost; }
-      if (/^(OUT|IN|TRANSFER)$/.test(act) && who) people[who] = (people[who] || 0) + 1;
-    });
-  }
-  const list = Object.keys(per).map(k => per[k]).filter(o => o.outR || o.outD || o.inR || o.inD || o.moved || o.adj);
-  return {
-    from: from, to: to, firstLog: first, items: list,
-    weeks: Object.keys(weeks).map(k => weeks[k]).sort((a, b) => a.start - b.start),
-    people: Object.keys(people).map(k => ({ by: k, scans: people[k] })).sort((a, b) => b.scans - a.scans).slice(0, 15)
-  };
-}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111113">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>CCATT Live Scanner</title>
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<style>
+:root{--hdr:#111113;--brand:#c8102e;--gold:#f2c230;--grn:#1d7a46;--ink:#16181b;--mute:#5d636b;--line:#dde1e6;--soft:#eef1f4;--card:#fff;--bg:#f3f4f6;--red:#b3261e;--pur:#6a3fa0}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0}body{font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+header{background:var(--hdr);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 12px;border-bottom:3px solid var(--brand);display:flex;align-items:center;gap:12px}
+header img{width:46px;height:46px}header b{display:block;font-size:17px}header span{color:var(--gold);font-size:13px}
+.sync{margin-left:auto;font-size:12px;background:rgba(255,255,255,.12);padding:4px 9px;border-radius:99px;white-space:nowrap}.sync.bad{background:#7a1a14}
+main{padding:12px;max-width:560px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+label.nm{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}label.nm input{flex:1}
+input{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;width:100%;background:#fff;color:var(--ink)}
+button{font:inherit;font-weight:600;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:0 14px;cursor:pointer}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-top:10px}
+.seg button{border:0;background:transparent;color:var(--mute);min-height:42px}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mode button.on[data-m=in]{background:var(--grn);color:#fff}.mode button.on[data-m=out]{background:var(--red);color:#fff}.mode button.on[data-m=xfer]{background:var(--pur);color:#fff}
+.dir{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px}.dir b{font-size:16px}.dir button{margin-left:auto;min-height:38px}
+.row{display:flex;gap:10px;align-items:center;margin-top:10px}.qty{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.qty button{border:0;border-radius:0;background:var(--soft);width:48px;padding:0;font-size:22px}.qty input{border:0;border-radius:0;width:60px;text-align:center;font-size:18px}
+.row .lab{color:var(--mute);font-size:14px;flex:1}
+.cam{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3;margin-bottom:12px}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .box{position:absolute;left:10%;right:10%;top:26%;bottom:26%;border:3px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.28);pointer-events:none}
+.cam .start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;text-align:center;padding:20px}
+.cam .start button{background:var(--brand);border:0;color:#fff;font-size:18px;min-height:54px;padding:0 26px;border-radius:12px}
+.cam .start p{margin:0;font-size:14px;opacity:.85}
+.cam .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}.cam .flash.on{opacity:.45;transition:none}
+.res{display:flex;gap:10px;align-items:flex-start}.tag{font-size:12px;font-weight:800;color:#fff;background:var(--grn);border-radius:6px;padding:3px 7px;flex:none;margin-top:2px}
+.tag.out{background:var(--red)}.tag.xfer{background:var(--pur)}.tag.err{background:#8a5a00}.tag.undo{background:var(--mute)}
+.res b{display:block}.res .sub{font-size:14px;color:var(--mute)}.res .undo{margin-top:8px;min-height:38px}
+.hist{list-style:none;margin:0;padding:0}.hist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.hist li:first-child{border-top:0}.hist span{color:var(--mute);white-space:nowrap}
+h2{font-size:14px;margin:0 0 6px;color:var(--mute);font-weight:600}
+.foot{text-align:center;font-size:13px;color:var(--mute);padding:6px 0 24px}.foot a{color:var(--ink);font-weight:600}
+.low{color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+<header><img src="data:image/png;base64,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" alt=""><div><b>CCATT Live Scanner</b><span>Ridgeway &amp; Darrio supply inventory</span></div><div class="sync" id="sync">Connecting&hellip;</div></header>
+<main>
+ <div class="card">
+  <label class="nm">Your name<input id="who" placeholder="Rank and name for the log" autocomplete="name"></label>
+  <div class="seg mode" role="group" aria-label="Action"><button data-m="in" class="on">Scan in</button><button data-m="out">Scan out</button><button data-m="xfer">Move</button></div>
+  <div class="seg area" role="group" aria-label="Location"><button data-a="Ridgeway" class="on">Ridgeway</button><button data-a="Darrio">Darrio</button></div>
+  <div class="dir" id="dir" hidden>From <b id="dF">Darrio</b> to <b id="dT">Ridgeway</b><button id="swap">Swap</button></div>
+  <div class="row"><span class="lab">How many each scan</span><div class="qty"><button id="qm" aria-label="Less">&minus;</button><input id="qty" type="number" min="1" value="1" inputmode="numeric" aria-label="Quantity"><button id="qp" aria-label="More">+</button></div></div>
+ </div>
+ <div class="cam"><video id="vid" playsinline muted autoplay></video><div class="box" id="box" hidden></div><div class="flash" id="flash"></div>
+  <div class="start" id="start"><button id="go">Start camera</button><p>Point it at a shelf label&rsquo;s barcode or QR code. Each one saves with a beep. To scan the same item again, move the camera off it, then back.</p></div></div>
+ <div class="card" id="last"><div class="res"><span class="tag undo">READY</span><div><b>Waiting for a scan</b><div class="sub">Pick the action and location, then start the camera.</div></div></div></div>
+ <div class="card" id="histCard" hidden><h2>This session</h2><ul class="hist" id="hist"></ul></div>
+ <div class="foot"><a id="appLink" href="#">Open the full inventory</a><br>Scans save to the same Google Sheet as the app.</div>
+</main>
+<script>
+var API='https://script.google.com/macros/s/AKfycbxzhP8JduqimNVnlPnqV-weLe7LqaWPKN5QBCM4ClkRE64ppRIV8j0PiiP3WFi78YN-/exec';
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var P={};try{P=JSON.parse(localStorage.getItem('ccattLive')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('ccattLive',JSON.stringify(P))}catch(e){}}
+var mode=P.mode||'in',area=P.area||'Ridgeway',from=P.from||'Darrio',items={},busy=false,lastAct=null,lastCode='',lastAt=0,stream=null,timer=null;
+var other=function(a){return a==='Ridgeway'?'Darrio':'Ridgeway'};
+$('#who').value=P.who||'';$('#who').addEventListener('input',function(){P.who=$('#who').value;save()});
+function ui(){$$('.mode button').forEach(function(b){b.classList.toggle('on',b.dataset.m===mode)});$$('.area button').forEach(function(b){b.classList.toggle('on',b.dataset.a===area)});
+ $('.area').hidden=mode==='xfer';$('#dir').hidden=mode!=='xfer';$('#dF').textContent=from;$('#dT').textContent=other(from);P.mode=mode;P.area=area;P.from=from;save()}
+$$('.mode button').forEach(function(b){b.onclick=function(){mode=b.dataset.m;ui()}});
+$$('.area button').forEach(function(b){b.onclick=function(){area=b.dataset.a;ui()}});
+$('#swap').onclick=function(){from=other(from);ui()};
+$('#qm').onclick=function(){$('#qty').value=Math.max(1,(+$('#qty').value||1)-1)};$('#qp').onclick=function(){$('#qty').value=(+$('#qty').value||1)+1};
+ui();
+function call(body){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error('Google replied '+r.status);return r.json()}).then(function(d){if(d&&d.error)throw new Error(d.error);return d})}
+function sync(t,bad){var e=$('#sync');e.textContent=t;e.className='sync'+(bad?' bad':'')}
+function loadItems(){return call({action:'items'}).then(function(d){items={};d.items.forEach(function(i){items[i.b]=i});if(d.app)$('#appLink').href=d.app;sync('Synced')}).catch(function(e){sync('Offline',true);show('err','Can’t reach the Google Sheet',esc(e.message)+'. Check the signal and reload.')})}
+loadItems();
+var actx=null;
+function beep(ok){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=ok?(mode==='out'?880:mode==='xfer'?1000:1180):300;g.gain.value=.1;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+(ok?.09:.25))}catch(e){}}
+function show(kind,title,sub,undo){$('#last').innerHTML='<div class="res"><span class="tag '+kind+'">'+{in:'IN',out:'OUT',xfer:'MOVE',err:'CHECK',undo:'UNDONE'}[kind]+'</span><div><b>'+title+'</b><div class="sub">'+sub+'</div>'+(undo?'<button class="undo" id="undoBtn">Undo</button>':'')+'</div></div>';
+ if(undo)$('#undoBtn').onclick=doUndo}
+function sites(i){return ['Ridgeway','Darrio'].map(function(a){var q=a==='Ridgeway'?i.r:i.d,p=a==='Ridgeway'?i.pr:i.pd;return esc(a)+' '+q+(p?' of '+p:'')+(p&&q<p?' <span class="low">(low)</span>':'')}).join(' · ')}
+function upd(it){var i=items[it.barcode]||{b:it.barcode};i.n=it.name;i.r=it.qty.Ridgeway;i.d=it.qty.Darrio;i.pr=it.par.Ridgeway;i.pd=it.par.Darrio;items[it.barcode]=i;return i}
+function hist(t){$('#histCard').hidden=false;var li=document.createElement('li');li.innerHTML='<div>'+t+'</div><span>'+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</span>';$('#hist').insertBefore(li,$('#hist').firstChild);while($('#hist').children.length>30)$('#hist').lastChild.remove()}
+function codeFrom(raw){raw=String(raw||'').trim();var m=/[?&]i=([^&#\s]+)/.exec(raw);if(m&&/^https?:/i.test(raw)){try{return decodeURIComponent(m[1]).trim()}catch(e){return m[1]}}return raw}
+function flash(){var f=$('#flash');f.classList.add('on');setTimeout(function(){f.classList.remove('on')},60);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+var lastSeen=0,pauseUntil=0;
+function onCode(raw){var code=codeFrom(raw),now=Date.now();if(!code)return;
+ if(code===lastCode){var away=now-lastSeen>1500;lastSeen=now;if(!away)return}else lastSeen=now;
+ if(busy||now<pauseUntil)return;lastCode=code;lastAt=now;pauseUntil=now+1500;flash();handle(code)}
+function handle(code){var q=Math.max(1,parseInt($('#qty').value)||1),who=($('#who').value||'').trim(),it=items[code],name=it?esc(it.n):esc(code);
+ if(!who){beep(false);show('err','Add your name first','Type your rank and name at the top so the scan is logged to you.');lastCode='';return}
+ if(Object.keys(items).length&&!it){beep(false);show('err','Unknown barcode',esc(code)+' isn’t in the list. Add it in the full inventory first.');return}
+ if(q>=20&&!confirm((mode==='out'?'Scan out ':mode==='xfer'?'Move ':'Scan in ')+q+' × '+(it?it.n:code)+'?')){show('err','Not saved','Cancelled. Fix the quantity and scan again.');return}
+ busy=true;var m=mode,a=area,f=from,t=other(from);show(m,name,'saving…');
+ var p=m==='xfer'?call({action:'transfer',list:[{barcode:code,qty:q}],from:f,to:t,by:who}).then(function(r){r=r[0];if(r.unknown)throw new Error('Not in the inventory list');var i=upd(r.item);beep(r.moved>0);
+   show(r.moved>0?'xfer':'err',esc(i.n)+' '+r.moved+' moved '+esc(f)+' → '+esc(t),sites(i)+(r.moved<r.want?' · only '+r.moved+' were at '+esc(f):''),r.moved>0);lastAct=r.moved>0?{kind:'xfer',barcode:i.b,from:f,to:t,qty:r.moved}:null;if(r.moved>0)hist('<b>MOVE '+r.moved+'</b>&nbsp;'+esc(i.n))})
+  :call({action:'scan',barcode:code,mode:m,area:a,qty:q,by:who}).then(function(r){if(r.unknown)throw new Error('Not in the inventory list');var i=upd(r.item),n=Math.abs(r.after-r.before);beep(true);
+   show(m,esc(i.n)+' '+(m==='in'?'+':'−')+n+' at '+esc(a),sites(i)+(r.short?' · only '+r.before+' were there, so it was set to 0':''),n>0);lastAct=n>0?{kind:'scan',barcode:i.b,area:a,mode:m,qty:n}:null;hist('<b>'+(m==='in'?'IN +':'OUT −')+n+'</b>&nbsp;'+esc(i.n)+' · '+esc(a))});
+ p.catch(function(e){beep(false);show('err','Not saved: '+name,esc(e.message)+'. Check the signal and scan again.');lastCode=''}).then(function(){busy=false;$('#qty').value=1})}
+function doUndo(){var a=lastAct;if(!a)return;lastAct=null;$('#undoBtn').disabled=true;
+ call({action:'undo',a:a,by:($('#who').value||'').trim()}).then(function(r){var i=upd(r.item);beep(true);show('undo','Undone: '+esc(i.n),sites(i));hist('<b>UNDO</b>&nbsp;'+esc(i.n))}).catch(function(e){lastAct=a;show('err','Undo not saved',esc(e.message))})}
+var zxP=null;
+function loadZX(){return zxP=zxP||new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=res;s.onerror=function(){zxP=null;rej(new Error('The barcode reader did not load'))};document.head.appendChild(s)})}
+function start(){var v=$('#vid');$('#go').disabled=true;$('#go').textContent='Starting…';
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camFail({name:'none'});return}
+ navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false}).then(function(s){stream=s;v.srcObject=s;return v.play().catch(function(){})}).then(function(){
+  $('#start').hidden=true;$('#box').hidden=false;
+  if('BarcodeDetector' in window){var det;try{det=new BarcodeDetector()}catch(e){det=null}
+   if(det){(function tick(){if(!stream)return;(v.readyState>=2?det.detect(v):Promise.resolve([])).then(function(r){if(r&&r.length)onCode(r[0].rawValue)}).catch(function(){}).then(function(){timer=setTimeout(tick,150)})})();return}}
+  return loadZX().then(function(){var hints=new Map();hints.set(ZXing.DecodeHintType.TRY_HARDER,true);var rd=new ZXing.MultiFormatReader();rd.setHints(hints);var c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
+   (function tick(){if(!stream)return;if(v.readyState>=2&&v.videoWidth){var w=v.videoWidth,h=v.videoHeight,cw=Math.round(w*.8),ch=Math.round(h*.6);c.width=cw;c.height=ch;x.drawImage(v,(w-cw)/2,(h-ch)/2,cw,ch,0,0,cw,ch);
+     try{var r=rd.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(c))));if(r)onCode(r.getText())}catch(e){}}
+    timer=setTimeout(tick,200)})()})}).catch(camFail)}
+function camFail(e){$('#go').disabled=false;$('#go').textContent='Start camera';var n=e&&e.name;
+ show('err','Camera didn’t start',n==='NotAllowedError'?'Camera permission is off. Allow the camera for this site (Safari: aA menu, Website Settings, Camera) and tap Start camera again.':n==='NotFoundError'?'No camera was found.':esc(e&&e.message||'This browser can’t open the camera.'))}
+$('#go').onclick=start;
+document.addEventListener('visibilitychange',function(){if(document.hidden&&stream){stream.getTracks().forEach(function(t){t.stop()});stream=null;clearTimeout(timer);$('#start').hidden=false;$('#box').hidden=true;$('#go').disabled=false;$('#go').textContent='Start camera'}});
+</script>
+</body>
+</html>
