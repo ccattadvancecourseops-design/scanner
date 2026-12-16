@@ -21,7 +21,7 @@ input{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:10
 button{font:inherit;font-weight:600;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:0 14px;cursor:pointer}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-top:10px}
 .seg button{border:0;background:transparent;color:var(--mute);min-height:42px}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.mode button.on[data-m=in]{background:var(--grn);color:#fff}.mode button.on[data-m=out]{background:var(--red);color:#fff}.mode button.on[data-m=xfer]{background:var(--pur);color:#fff}
+.m2 button.on[data-m2=in],.mode button.on[data-m=in]{background:var(--grn);color:#fff}.m2 button.on[data-m2=out],.mode button.on[data-m=out]{background:var(--red);color:#fff}.m2 button.on[data-m2=xfer],.mode button.on[data-m=xfer]{background:var(--pur);color:#fff}
 .dir{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px}.dir b{font-size:16px}.dir button{margin-left:auto;min-height:38px}
 .row{display:flex;gap:10px;align-items:center;margin-top:10px}.qty{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.qty button{border:0;border-radius:0;background:var(--soft);width:48px;padding:0;font-size:22px}.qty input{border:0;border-radius:0;width:60px;text-align:center;font-size:18px}
 .row .lab{color:var(--mute);font-size:14px;flex:1}
@@ -39,6 +39,14 @@ button{font:inherit;font-weight:600;min-height:44px;border:1px solid var(--line)
 h2{font-size:14px;margin:0 0 6px;color:var(--mute);font-weight:600}
 .foot{text-align:center;font-size:13px;color:var(--mute);padding:6px 0 24px}.foot a{color:var(--ink);font-weight:600}
 .low{color:var(--red);font-weight:700}
+.chk{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px;font-weight:600}.chk input{width:22px;height:22px;min-height:0;margin:0}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sbox{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+.sbox .top{display:flex;gap:10px;align-items:flex-start}.sbox b{font-size:19px;display:block}.sbox .sub{font-size:14px;color:var(--mute)}
+.sbox .seg{margin-top:12px}.sbox .dir{margin-top:12px}.big{display:grid;grid-template-columns:72px 1fr 72px;gap:8px;margin:14px 0 10px}.big button{min-height:64px;font-size:30px;background:var(--soft);border:0}.big input{min-height:64px;font-size:32px;font-weight:700;text-align:center}
+.chips{display:flex;gap:8px}.chips button{flex:1;min-height:44px;background:var(--soft);border:0}
+.acts{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px}.acts button{min-height:56px;font-size:17px}
+.acts .go{background:var(--grn);color:#fff;border:0}.acts .go.out{background:var(--red)}.acts .go.xfer{background:var(--pur)}
 </style>
 </head>
 <body>
@@ -49,12 +57,22 @@ h2{font-size:14px;margin:0 0 6px;color:var(--mute);font-weight:600}
   <div class="seg mode" role="group" aria-label="Action"><button data-m="in" class="on">Scan in</button><button data-m="out">Scan out</button><button data-m="xfer">Move</button></div>
   <div class="seg area" role="group" aria-label="Location"><button data-a="Ridgeway" class="on">Ridgeway</button><button data-a="Darrio">Darrio</button></div>
   <div class="dir" id="dir" hidden>From <b id="dF">Darrio</b> to <b id="dT">Ridgeway</b><button id="swap">Swap</button></div>
-  <div class="row"><span class="lab">How many each scan</span><div class="qty"><button id="qm" aria-label="Less">&minus;</button><input id="qty" type="number" min="1" value="1" inputmode="numeric" aria-label="Quantity"><button id="qp" aria-label="More">+</button></div></div>
+  <label class="chk"><input type="checkbox" id="ask"> Ask how many after each scan</label>
+  <div class="row" id="qtyRow"><span class="lab">How many each scan</span><div class="qty"><button id="qm" aria-label="Less">&minus;</button><input id="qty" type="number" min="1" value="1" inputmode="numeric" aria-label="Quantity"><button id="qp" aria-label="More">+</button></div></div>
  </div>
  <div class="cam"><video id="vid" playsinline muted autoplay></video><div class="box" id="box" hidden></div><div class="flash" id="flash"></div>
   <div class="start" id="start"><button id="go">Start camera</button><p>Point it at a shelf label&rsquo;s barcode or QR code. Each one saves with a beep. To scan the same item again, move the camera off it, then back.</p></div></div>
  <div class="card" id="last"><div class="res"><span class="tag undo">READY</span><div><b>Waiting for a scan</b><div class="sub">Pick the action and location, then start the camera.</div></div></div></div>
  <div class="card" id="histCard" hidden><h2>This session</h2><ul class="hist" id="hist"></ul></div>
+ <div class="sheet" id="amt" hidden><div class="sbox" role="dialog" aria-modal="true" aria-labelledby="aName">
+  <div class="top"><span class="tag" id="aTag">IN</span><div><b id="aName"></b><div class="sub" id="aSites"></div></div></div>
+  <div class="seg mode m2" role="group" aria-label="Action"><button data-m2="in">Scan in</button><button data-m2="out">Scan out</button><button data-m2="xfer">Move</button></div>
+  <div class="seg area a2" role="group" aria-label="Location"><button data-a2="Ridgeway">Ridgeway</button><button data-a2="Darrio">Darrio</button></div>
+  <div class="dir" id="dir2" hidden>From <b id="d2F"></b> to <b id="d2T"></b><button id="swap2">Swap</button></div>
+  <div class="big"><button id="aM" aria-label="Less">&minus;</button><input id="aQ" type="number" min="1" inputmode="numeric" aria-label="How many"><button id="aP" aria-label="More">+</button></div>
+  <div class="chips"><button data-q="1">1</button><button data-q="2">2</button><button data-q="5">5</button><button data-q="10">10</button></div>
+  <div class="acts"><button id="aNo">Cancel</button><button class="go" id="aGo">Submit</button></div>
+ </div></div>
  <div class="foot"><a id="appLink" href="#">Open the full inventory</a><br>Scans save to the same Google Sheet as the app.</div>
 </main>
 <script>
@@ -72,6 +90,8 @@ $$('.mode button').forEach(function(b){b.onclick=function(){mode=b.dataset.m;ui(
 $$('.area button').forEach(function(b){b.onclick=function(){area=b.dataset.a;ui()}});
 $('#swap').onclick=function(){from=other(from);ui()};
 $('#qm').onclick=function(){$('#qty').value=Math.max(1,(+$('#qty').value||1)-1)};$('#qp').onclick=function(){$('#qty').value=(+$('#qty').value||1)+1};
+var ask=P.ask!==false;$('#ask').checked=ask;$('#qtyRow').hidden=ask;
+$('#ask').addEventListener('change',function(){ask=$('#ask').checked;P.ask=ask;save();$('#qtyRow').hidden=ask});
 ui();
 function call(body){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error('Google replied '+r.status);return r.json()}).then(function(d){if(d&&d.error)throw new Error(d.error);return d})}
 function sync(t,bad){var e=$('#sync');e.textContent=t;e.className='sync'+(bad?' bad':'')}
@@ -90,16 +110,38 @@ var lastSeen=0,pauseUntil=0;
 function onCode(raw){var code=codeFrom(raw),now=Date.now();if(!code)return;
  if(code===lastCode){var away=now-lastSeen>1500;lastSeen=now;if(!away)return}else lastSeen=now;
  if(busy||now<pauseUntil)return;lastCode=code;lastAt=now;pauseUntil=now+1500;flash();handle(code)}
-function handle(code){var q=Math.max(1,parseInt($('#qty').value)||1),who=($('#who').value||'').trim(),it=items[code],name=it?esc(it.n):esc(code);
+var pending=null;
+function verbFor(m,q){return (m==='out'?'Scan out ':m==='xfer'?'Move ':'Scan in ')+q+(m==='xfer'?' '+from+' → '+other(from):' at '+area)}
+function amtLabel(){var q=Math.max(1,parseInt($('#aQ').value)||1);$('#aGo').textContent=verbFor(mode,q)}
+function sheetUi(){$$('.m2 button').forEach(function(b){b.classList.toggle('on',b.dataset.m2===mode)});$$('.a2 button').forEach(function(b){b.classList.toggle('on',b.dataset.a2===area)});
+ $('.a2').hidden=mode==='xfer';$('#dir2').hidden=mode!=='xfer';$('#d2F').textContent=from;$('#d2T').textContent=other(from);
+ $('#aTag').className='tag '+mode;$('#aTag').textContent={in:'IN',out:'OUT',xfer:'MOVE'}[mode];$('#aGo').className='go '+mode;amtLabel()}
+$$('.m2 button').forEach(function(b){b.onclick=function(){mode=b.dataset.m2;ui();sheetUi()}});
+$$('.a2 button').forEach(function(b){b.onclick=function(){area=b.dataset.a2;ui();sheetUi()}});
+$('#swap2').onclick=function(){from=other(from);ui();sheetUi()};
+function openAmt(code){var it=items[code];busy=true;pending=code;
+ $('#aName').textContent=it?it.n:code;$('#aSites').innerHTML=it?sites(it):'';
+ $('#aQ').value=1;sheetUi();$('#amt').hidden=false;beep(true)}
+function closeAmt(){$('#amt').hidden=true;pending=null;busy=false}
+$('#aQ').addEventListener('input',amtLabel);
+$('#aM').onclick=function(){$('#aQ').value=Math.max(1,(+$('#aQ').value||1)-1);amtLabel()};
+$('#aP').onclick=function(){$('#aQ').value=(+$('#aQ').value||1)+1;amtLabel()};
+$$('.chips button').forEach(function(b){b.onclick=function(){$('#aQ').value=b.dataset.q;amtLabel()}});
+$('#aNo').onclick=function(){var c=pending;closeAmt();lastCode='';show('undo','Cancelled',esc(items[c]?items[c].n:c)+' was not saved.')};
+$('#aGo').onclick=function(){var c=pending,q=Math.max(1,parseInt($('#aQ').value)||1);$('#amt').hidden=true;pending=null;busy=false;saveScan(c,q)};
+function handle(code){var who=($('#who').value||'').trim(),it=items[code];
  if(!who){beep(false);show('err','Add your name first','Type your rank and name at the top so the scan is logged to you.');lastCode='';return}
  if(Object.keys(items).length&&!it){beep(false);show('err','Unknown barcode',esc(code)+' isn’t in the list. Add it in the full inventory first.');return}
+ if(ask){openAmt(code);return}
+ saveScan(code,Math.max(1,parseInt($('#qty').value)||1))}
+function saveScan(code,q){var who=($('#who').value||'').trim(),it=items[code],name=it?esc(it.n):esc(code);
  if(q>=20&&!confirm((mode==='out'?'Scan out ':mode==='xfer'?'Move ':'Scan in ')+q+' × '+(it?it.n:code)+'?')){show('err','Not saved','Cancelled. Fix the quantity and scan again.');return}
  busy=true;var m=mode,a=area,f=from,t=other(from);show(m,name,'saving…');
  var p=m==='xfer'?call({action:'transfer',list:[{barcode:code,qty:q}],from:f,to:t,by:who}).then(function(r){r=r[0];if(r.unknown)throw new Error('Not in the inventory list');var i=upd(r.item);beep(r.moved>0);
    show(r.moved>0?'xfer':'err',esc(i.n)+' '+r.moved+' moved '+esc(f)+' → '+esc(t),sites(i)+(r.moved<r.want?' · only '+r.moved+' were at '+esc(f):''),r.moved>0);lastAct=r.moved>0?{kind:'xfer',barcode:i.b,from:f,to:t,qty:r.moved}:null;if(r.moved>0)hist('<b>MOVE '+r.moved+'</b>&nbsp;'+esc(i.n))})
   :call({action:'scan',barcode:code,mode:m,area:a,qty:q,by:who}).then(function(r){if(r.unknown)throw new Error('Not in the inventory list');var i=upd(r.item),n=Math.abs(r.after-r.before);beep(true);
    show(m,esc(i.n)+' '+(m==='in'?'+':'−')+n+' at '+esc(a),sites(i)+(r.short?' · only '+r.before+' were there, so it was set to 0':''),n>0);lastAct=n>0?{kind:'scan',barcode:i.b,area:a,mode:m,qty:n}:null;hist('<b>'+(m==='in'?'IN +':'OUT −')+n+'</b>&nbsp;'+esc(i.n)+' · '+esc(a))});
- p.catch(function(e){beep(false);show('err','Not saved: '+name,esc(e.message)+'. Check the signal and scan again.');lastCode=''}).then(function(){busy=false;$('#qty').value=1})}
+ p.catch(function(e){beep(false);show('err','Not saved: '+name,esc(e.message)+'. Check the signal and scan again.');lastCode=''}).then(function(){busy=false;if(!ask)$('#qty').value=1;pauseUntil=Date.now()+1200})}
 function doUndo(){var a=lastAct;if(!a)return;lastAct=null;$('#undoBtn').disabled=true;
  call({action:'undo',a:a,by:($('#who').value||'').trim()}).then(function(r){var i=upd(r.item);beep(true);show('undo','Undone: '+esc(i.n),sites(i));hist('<b>UNDO</b>&nbsp;'+esc(i.n))}).catch(function(e){lastAct=a;show('err','Undo not saved',esc(e.message))})}
 var zxP=null;
