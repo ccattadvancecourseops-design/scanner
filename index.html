@@ -75,7 +75,6 @@ h2{font-size:14px;margin:0 0 6px;color:var(--mute);font-weight:600}
   <div class="seg mode" role="group" aria-label="Action"><button data-m="in" class="on">Scan in</button><button data-m="out">Scan out</button><button data-m="xfer">Move</button></div>
   <div class="seg area" role="group" aria-label="Location"><button data-a="Ridgeway" class="on">Ridgeway</button><button data-a="Darrio">Darrio</button></div>
   <div class="dir" id="dir" hidden>From <b id="dF">Darrio</b> to <b id="dT">Ridgeway</b><button id="swap">Swap</button></div>
-  <label class="chk"><input type="checkbox" id="ask"> Ask how many after each scan</label>
   <div class="row" id="qtyRow"><span class="lab">How many each scan</span><div class="qty"><button id="qm" aria-label="Less">&minus;</button><input id="qty" type="number" min="1" value="1" inputmode="numeric" aria-label="Quantity"><button id="qp" aria-label="More">+</button></div></div>
  </div>
  <div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><div class="flash" id="flash"></div>
@@ -112,8 +111,7 @@ $$('.mode button').forEach(function(b){b.onclick=function(){mode=b.dataset.m;ui(
 $$('.area button').forEach(function(b){b.onclick=function(){area=b.dataset.a;ui()}});
 $('#swap').onclick=function(){from=other(from);ui()};
 $('#qm').onclick=function(){$('#qty').value=Math.max(1,(+$('#qty').value||1)-1)};$('#qp').onclick=function(){$('#qty').value=(+$('#qty').value||1)+1};
-var ask=P.ask!==false;$('#ask').checked=ask;$('#qtyRow').hidden=ask;
-$('#ask').addEventListener('change',function(){ask=$('#ask').checked;P.ask=ask;save();$('#qtyRow').hidden=ask});
+var ask=true;$('#qtyRow').hidden=true;
 ui();
 function call(body){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error('Google replied '+r.status);return r.json()}).then(function(d){if(d&&d.error)throw new Error(d.error);return d})}
 function sync(t,bad){var e=$('#sync');e.textContent=t;e.className='sync'+(bad?' bad':'')}
