@@ -33,8 +33,8 @@ button{font:inherit;font-weight:600;min-height:46px;border:0;border-radius:11px;
 .ret i{position:absolute;width:30px;height:30px;border:0 solid var(--yel);transition:border-color .2s}.ret.lock i,.ret.hold i{border-color:#fff}.ret.done i{border-color:#3ddc84}
 .ret .c1{left:0;top:0;border-left-width:4px;border-top-width:4px;border-top-left-radius:10px}.ret .c2{right:0;top:0;border-right-width:4px;border-top-width:4px;border-top-right-radius:10px}
 .ret .c3{left:0;bottom:0;border-left-width:4px;border-bottom-width:4px;border-bottom-left-radius:10px}.ret .c4{right:0;bottom:0;border-right-width:4px;border-bottom-width:4px;border-bottom-right-radius:10px}
-.ret .x{position:absolute;left:4%;right:4%;top:50%;height:2px;background:var(--yel);box-shadow:0 0 12px var(--yel);animation:beam 2.4s ease-in-out infinite}.ret.lock .x{opacity:0}
-@keyframes beam{0%,100%{transform:translateY(-38px)}50%{transform:translateY(38px)}}
+.ret i{animation:look 2s ease-in-out infinite}.ret.lock i,.ret.hold i,.ret.busy i,.ret.done i{animation:none}
+@keyframes look{50%{opacity:.45}}
 .ret .sp{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:var(--yel);opacity:0;animation:spin .8s linear infinite}
 .ret.busy .sp{opacity:1}.ret .ok{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--grn);opacity:0;transform:scale(.5);transition:opacity .15s,transform .15s}
 .ret .ok:after{content:'';position:absolute;left:16px;top:9px;width:9px;height:18px;border:solid #fff;border-width:0 4px 4px 0;transform:rotate(45deg)}.ret.done .ok{opacity:1;transform:scale(1)}.ret.done .sp{opacity:0}
@@ -70,6 +70,8 @@ h2{font-size:16px;margin:0 0 4px;font-weight:650}
 .wait{box-shadow:0 0 0 1px #ecd37a,0 1px 2px rgba(20,20,25,.05);background:#fffbea}.wait .top{display:flex;align-items:center;gap:10px}.wait .top b{flex:1}
 .wait li>div{min-width:0}.wait li .why{color:var(--red);font-weight:600}.wait .bt{align-self:center;display:flex;gap:6px;flex:none}.wait .bt button{min-height:44px;font-size:14px;padding:0 12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ret.hold .ring .fg{animation:fill var(--hold,1s) linear forwards!important}}
+.tagp{display:flex;gap:10px;margin:10px 0}.tagp span{flex:1;display:grid;place-items:center;height:78px;border-radius:10px;background:#17181a;color:#fff;border-bottom:12px solid;font-size:42px;font-weight:750;line-height:1}.tagp small{font-size:11px;letter-spacing:.09em;margin-bottom:-6px}#binBox input::-webkit-inner-spin-button{appearance:none}#binBox input{-moz-appearance:textfield}
+#binBox h2{font-size:18px}#binBox select,#binBox input[type=password],#binBox input[type=number]{width:100%;min-height:52px;font:inherit;font-size:17px;border:1px solid #a9abb0;border-radius:12px;padding:0 12px;background:#fff;color:inherit}.pinr{display:grid;gap:10px}.binr{display:grid;grid-template-columns:1fr 52px 64px 52px;gap:8px}.binr button{padding:0;font-size:24px}#binBox .binr input{text-align:center;font-size:20px;font-weight:650;min-width:0;padding:0}.nxt{display:flex;gap:10px;align-items:center;min-height:48px;margin-top:6px}.nxt input{width:22px;height:22px;flex:none}#binErr{color:var(--red)}#binBox .pri,#bDone{width:100%}.foot button{margin-top:6px}
 </style>
 </head>
 <body>
@@ -83,12 +85,19 @@ h2{font-size:16px;margin:0 0 4px;font-weight:650}
   <div class="dir" id="dir" hidden>From <b id="dF">Darrio</b> to <b id="dT">Ridgeway</b><button id="swap">Swap</button></div>
   <div class="row" id="qtyRow"><span class="lab">How many each scan</span><div class="qty"><button id="qm" aria-label="Less">&minus;</button><input id="qty" type="number" min="1" value="1" inputmode="numeric" aria-label="Quantity"><button id="qp" aria-label="More">+</button></div></div>
  </div>
+ <div class="card" id="binBox" hidden><h2>Assign bins</h2>
+  <div id="binPin" class="pinr"><p class="sub">Cadre only. Needs a signal.</p><label class="lb">Cadre PIN<input id="bPin" type="password" inputmode="numeric" autocomplete="off"></label><button id="bGo" class="pri">Continue</button></div>
+  <div id="binSet" hidden><div class="tagp"><span id="bL"></span><span id="bN"></span></div>
+   <div class="binr"><select id="bS" aria-label="Shelf"></select><button id="bM" aria-label="Bin before">&minus;</button><input id="bB" type="number" min="1" inputmode="numeric" aria-label="Bin number"><button id="bP" aria-label="Next bin">+</button></div>
+  </div>
+  <p id="binErr" role="alert"></p></div>
  <div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><div class="flash" id="flash"></div>
   <div class="hint" id="hint" hidden>Point at the barcode</div>
-  <div class="ret" id="ret" hidden><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><span class="x"></span><svg class="ring" viewBox="0 0 50 50"><circle class="bg" cx="25" cy="25" r="19"/><circle class="fg" cx="25" cy="25" r="19"/></svg><span class="sp"></span><span class="ok"></span></div>
+  <div class="ret" id="ret" hidden><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><svg class="ring" viewBox="0 0 50 50"><circle class="bg" cx="25" cy="25" r="19"/><circle class="fg" cx="25" cy="25" r="19"/></svg><span class="sp"></span><span class="ok"></span></div>
   <div class="pop" id="pop" aria-live="polite"></div>
   <div class="start" id="start"><button id="go">Start camera</button><p>Point at a label&rsquo;s barcode or QR code and hold steady until the ring fills. To scan the same item again, move off it, then back.</p></div></div>
  <div class="tally" id="tally"><span id="tallyT">No scans yet this session</span><span class="n" id="tallyN">0</span></div>
+ <div class="card" id="binEnd" hidden><label class="nxt"><input id="bX" type="checkbox" checked><span>Go to the next bin after each scan</span></label><button id="bDone">Done assigning</button></div>
  <div class="card" id="last"><div class="res"><span class="tag undo">READY</span><div><b>Waiting for a scan</b><div class="sub">Pick an action and a site, then start the camera.</div></div></div></div>
  <div class="card wait" id="waitCard" hidden><div class="top"><b id="waitT"></b><button id="sendNow">Send now</button></div><div class="sub" id="waitS"></div><ul class="hist" id="waitL"></ul></div>
  <div class="card" id="histCard" hidden><h2>This session</h2><ul class="hist" id="hist"></ul></div>
@@ -110,7 +119,7 @@ h2{font-size:16px;margin:0 0 4px;font-weight:650}
   <div class="sub" id="lErr"></div>
   <div class="acts"><button id="lNo">Cancel</button><button class="go in" id="lGo">Link</button></div>
  </div></div>
- <div class="foot"><a id="appLink" href="#">Open the full inventory</a><br>Saves to the same list as the app. With no signal, scans wait on this phone and send by themselves while this page is open.</div>
+ <div class="foot"><a id="appLink" href="#">Open the full inventory</a><br>Saves to the same list as the app. With no signal, scans wait on this phone and send by themselves while this page is open.<br><button id="binOpen" hidden>Cadre: assign bins</button></div>
 </main>
 <script>
 var API='https://script.google.com/macros/s/AKfycbxzhP8JduqimNVnlPnqV-weLe7LqaWPKN5QBCM4ClkRE64ppRIV8j0PiiP3WFi78YN-/exec';
@@ -119,10 +128,11 @@ var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){r
 var P={};try{P=JSON.parse(localStorage.getItem('ccattLive')||'{}')}catch(e){}
 function save(){try{localStorage.setItem('ccattLive',JSON.stringify(P))}catch(e){}}
 var mode=P.mode||'out',area=P.area||'Ridgeway',from=P.from||'Darrio',items={},busy=false,lastAct=null,lastCode='',lastAt=0,stream=null,timer=null;
+var binOn=false,room=null;
 var other=function(a){return a==='Ridgeway'?'Darrio':'Ridgeway'};
 $('#who').value=P.who||'';$('#who').addEventListener('input',function(){P.who=$('#who').value;save()});
 function ui(){$$('.mode button').forEach(function(b){b.classList.toggle('on',b.dataset.m===mode)});$$('.area button').forEach(function(b){b.classList.toggle('on',b.dataset.a===area)});
- $('.area').hidden=mode==='xfer';$('#dir').hidden=mode!=='xfer';$('#dF').textContent=from;$('#dT').textContent=other(from);P.mode=mode;P.area=area;P.from=from;save()}
+ $('.mode').hidden=binOn;$('#binEnd').hidden=!binOn;$('.nm').hidden=binOn&&!!lPinOk&&!!($('#who').value||'').trim();$('.area').hidden=mode==='xfer'&&!binOn;$('#dir').hidden=mode!=='xfer'||binOn;$('#dF').textContent=from;$('#dT').textContent=other(from);P.mode=mode;P.area=area;P.from=from;save()}
 $$('.mode button').forEach(function(b){b.onclick=function(){mode=b.dataset.m;ui()}});
 $$('.area button').forEach(function(b){b.onclick=function(){area=b.dataset.a;ui()}});
 $('#swap').onclick=function(){from=other(from);ui()};
@@ -141,7 +151,7 @@ var once=false,listAt=0,gen=0;
 function setItems(l){items={};ALT={};l.forEach(function(i){if(i.r0==null){i.r0=i.r;i.d0=i.d}items[i.b]=i;var n=normC(i.b);if(!ALT[n])ALT[n]={b:i.b,m:1};(i.x||[]).forEach(function(a){ALT[normC(a[0])]={b:i.b,m:Math.max(1,+a[1]||1)}})});Object.keys(items).forEach(recount)}
 function keepItems(){try{localStorage.setItem('ccattItems',JSON.stringify({at:listAt,once:once,app:$('#appLink').href,l:Object.keys(items).map(function(k){return items[k]})}))}catch(e){}}
 function hhmm(t){var d=new Date(t),o={hour:'numeric',minute:'2-digit'};if(d.toDateString()!==new Date().toDateString()){o.month='short';o.day='numeric'}return d.toLocaleString([],o)}
-function loadItems(quiet){var g=gen;return call({action:'items'}).then(function(d){once=!!d.once;online=true;if(g!==gen){pill();return}listAt=Date.now();if(d.app)$('#appLink').href=d.app;setItems(d.items);keepItems();pill()})
+function loadItems(quiet){var g=gen;return call({action:'items'}).then(function(d){once=!!d.once;online=true;room=d.room||null;binReady();if(g!==gen){pill();return}listAt=Date.now();if(d.app)$('#appLink').href=d.app;setItems(d.items);keepItems();pill()})
  .catch(function(e){online=false;pill();if(quiet)return;if(listAt)show('undo','No signal','Using the item list from '+hhmm(listAt)+(once?'. Keep scanning: scans wait on this phone and send when the signal is back.':'.'));else show('err','Can’t reach the Google Sheet',esc(e.message)+'. Check the signal and reload.')})}
 
 /* ---------- scans waiting to send ----------
@@ -291,7 +301,7 @@ var popT=0,TL={n:0,in:0,out:0,xfer:0};
 function popOff(){clearTimeout(popT);var p=$('#pop');if(!p.classList.contains('on'))return;Cat.leave(function(){p.classList.remove('on')})}
 function pop(kind,title,sub,undo){var p=$('#pop'),cat=kind!=='undo';if(!stream&&!cat){Cat.stop();p.classList.remove('on');return}
  p.classList.toggle('float',!stream);p.classList.toggle('hc',cat);
- p.innerHTML='<span class="kd">'+{in:'Put in',out:'Taken out',xfer:'Moved',err:'Check this',undo:'Done'}[kind]+'</span><b>'+title+'</b><div class="sub">'+sub+'</div>'+(undo?'<button class="ul undoB">Undo</button>':'');
+ p.innerHTML='<span class="kd">'+{in:binOn?'Saved':'Put in',out:'Taken out',xfer:'Moved',err:'Check this',undo:'Done'}[kind]+'</span><b>'+title+'</b><div class="sub">'+sub+'</div>'+(undo?'<button class="ul undoB">Undo</button>':'');
  p.querySelectorAll('.undoB').forEach(function(b){b.onclick=doUndo});p.classList.add('on');if(cat)Cat.play(p,kind==='err');else Cat.stop();
  clearTimeout(popT);popT=setTimeout(popOff,p.querySelector('.anyB')?12000:kind==='err'?7000:5500);p.querySelectorAll('.anyB').forEach(function(b){b.onclick=function(){anyGo()}})}
 function tally(kind,n){TL.n++;if(kind in TL)TL[kind]+=n;$('#tallyN').textContent=TL.n;
@@ -307,7 +317,7 @@ function toBox(pts){var v=$('#vid'),W=v.clientWidth,H=v.clientHeight,w=v.videoWi
  var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
  if(y1-y0<(x1-x0)*.25){var cy=(y0+y1)/2,hh=(x1-x0)*.35;y0=cy-hh/2;y1=cy+hh/2}
  return{l:x0/W*100,t:y0/H*100,w:(x1-x0)/W*100,h:(y1-y0)/H*100}}
-function show(kind,title,sub,undo){if(sub!=='saving…')pop(kind,title,sub,undo);$('#last').innerHTML='<div class="res"><span class="tag '+kind+'">'+{in:'IN',out:'OUT',xfer:'MOVE',err:'CHECK',undo:'UNDONE'}[kind]+'</span><div><b>'+title+'</b><div class="sub">'+sub+'</div>'+(undo?'<button class="undo" id="undoBtn">Undo</button>':'')+'</div></div>';
+function show(kind,title,sub,undo){if(sub!=='saving…')pop(kind,title,sub,undo);$('#last').innerHTML='<div class="res"><span class="tag '+kind+'">'+{in:binOn?'BIN':'IN',out:'OUT',xfer:'MOVE',err:'CHECK',undo:binOn?'DONE':'UNDONE'}[kind]+'</span><div><b>'+title+'</b><div class="sub">'+sub+'</div>'+(undo?'<button class="undo" id="undoBtn">Undo</button>':'')+'</div></div>';
  if(undo)$('#undoBtn').onclick=doUndo}
 function sites(i){return ['Ridgeway','Darrio'].map(function(a){var q=a==='Ridgeway'?i.r:i.d,p=a==='Ridgeway'?i.pr:i.pd;return esc(a)+' '+q+(p?' of '+p:'')+(p&&q<p?' <span class="low">(low)</span>':'')}).join(' · ')}
 function upd(it){var i=items[it.barcode]||{b:it.barcode};i.n=it.common||it.name;i.r0=it.qty.Ridgeway;i.d0=it.qty.Darrio;i.pr=it.par.Ridgeway;i.pd=it.par.Darrio;items[it.barcode]=i;recount(it.barcode);return i}
@@ -363,6 +373,7 @@ $('#lGo').onclick=function(){var pin=lPinOk||($('#lPin').value||'').trim(),m=Mat
  .catch(function(e){$('#lGo').disabled=false;if(/PIN/i.test(e.message))lPinOk='';$('#lPinW').hidden=!!lPinOk;$('#lErr').textContent=e.message})};
 function handle(code){var who=($('#who').value||'').trim();
  if(linkCode){linkTarget(code);return}
+ if(binOn){binScan(code);return}
  var L=look(code);curMult=L?L.m:1;if(L)code=L.b;var it=items[code];
  if(!who){beep(false);retDone(false);show('err','Add your name first','Type your rank and name at the top so the scan is logged to you.');lastCode='';return}
  if(Object.keys(items).length&&!it){beep(false);retDone(false);show('err','Unknown barcode',esc(code)+' isn’t in the list'+(online?'':' from '+hhmm(listAt)+' on this phone')+'.<br><button class="lnkB">Link it to an item</button>');var uc=code;$$('.lnkB').forEach(function(b){b.onclick=function(){linkStart(uc)}});return}
@@ -388,7 +399,7 @@ function saveScan(code,q,force){var who=($('#who').value||'').trim(),it=items[co
   else{var i=items[r.item.barcode],n=Math.abs(r.after-r.before);beep(true);lastAct=n>0?{kind:'scan',barcode:i.b,area:a,mode:m,qty:n}:null;
    show(r.short?'err':m,esc(i.n)+' '+(m==='in'?'+':'−')+n+' at '+esc(a),sites(i)+(r.short?' · only '+r.before+' were there, so it was set to 0':''),n>0);retDone(true);tally(m,n);hist('<b>'+(m==='in'?'IN +':'OUT −')+n+'</b>&nbsp;'+esc(i.n)+' · '+esc(a))}
   busy=false;if(!ask)$('#qty').value=1;pauseUntil=Date.now()+1200})}
-function doUndo(){var a=lastAct;if(!a)return;lastAct=null;if($('#undoBtn'))$('#undoBtn').disabled=true;
+function doUndo(){var a=lastAct;if(!a)return;if(a.spot){binUndo(a);return}lastAct=null;if($('#undoBtn'))$('#undoBtn').disabled=true;
  var tell=function(b,n,sub){beep(true);var i=items[b];show('undo','Undone: '+esc(i?i.n:n),(i?sites(i):'')+(sub||''));hist('<b>UNDO</b>&nbsp;'+esc(i?i.n:n))};
  if(a.q){var e=qFind(a.q);if(!e||e.err){show('err','Nothing to undo','That scan is no longer waiting on this phone.');return}
   if(e.sent)qSet(e.id,function(x){x.back=1});else qDel(e.id);   /* may already be in the sheet: finish sending it, then reverse it there */
@@ -397,6 +408,34 @@ function doUndo(){var a=lastAct;if(!a)return;lastAct=null;if($('#undoBtn'))$('#u
  send({id:newId(),k:'undo',b:a.barcode,n:n,a:a,by:($('#who').value||'').trim(),at:Date.now()},function(err){
   if(err&&!(err.net&&once)){lastAct=a;show('err','Undo not saved',esc(err.message),true);return}
   tell(a.barcode,n,err?' · sends when the signal is back':'')})}
+/* ---------- assign bins (cadre) ----------
+   Pick a bin, scan the item that goes in it. Not queued: each one must reach the sheet before the bin moves on. */
+var HUES=['#1db320','#9987ea','#fc6d12','#10bfae','#fc3fa2','#d9dce1','#b0e522','#a25a09','#86867c','#fca2fc','#08776a','#fcb490','#5f8200','#ab2dcf','#8df2d0'],CALL='ALPHA BRAVO CHARLIE DELTA ECHO FOXTROT GOLF HOTEL INDIA JULIET KILO LIMA MIKE NOVEMBER OSCAR PAPA QUEBEC ROMEO SIERRA TANGO UNIFORM VICTOR WHISKEY XRAY YANKEE ZULU'.split(' ');
+var bS=0,bB=1,binWant=null;try{binWant=new URLSearchParams(location.search).get('bins')}catch(e){}
+function binUi(){var h=HUES[bS%HUES.length],L=String.fromCharCode(65+bS);$('#bL').style.borderColor=h;$('#bL').innerHTML='<small>'+CALL[bS]+'</small>'+L;$('#bN').style.borderColor=h;$('#bN').textContent=bB;$('#bS').value=bS;$('#bB').value=bB}
+function binMove(d){bB+=d;if(bB>room[1]){if(bS+1<room[0]){bS++;bB=1}else bB=room[1]}if(bB<1){if(bS){bS--;bB=room[1]}else bB=1}binUi()}
+function binReady(){$('#binOpen').hidden=!room||binOn;if(room&&binWant!==null){if(/^[rd]/i.test(binWant))area=/^r/i.test(binWant)?'Ridgeway':'Darrio';binWant=null;history.replaceState(null,'',location.pathname);binShow()}}
+function binShow(){binOn=true;lastAct=null;$('#bS').innerHTML=CALL.slice(0,room[0]).map(function(n,i){return '<option value="'+i+'">'+String.fromCharCode(65+i)+', '+n.charAt(0)+n.slice(1).toLowerCase()+'</option>'}).join('');$('#binBox').hidden=false;$('#binOpen').hidden=true;$('#binPin').hidden=!!lPinOk;$('#binSet').hidden=!lPinOk;$('#binErr').textContent='';ui();binUi();window.scrollTo(0,0)}
+function binHide(){binOn=false;lPinOk='';$('#bPin').value='';$('#binBox').hidden=true;$('#binOpen').hidden=!room;lastAct=null;lastCode='';ui();show('undo','Done assigning bins','Scans take out, put in and move again.')}
+$('#binOpen').onclick=binShow;$('#bDone').onclick=function(){if(!busy)binHide()};
+$('#bM').onclick=function(){if(!busy)binMove(-1)};$('#bP').onclick=function(){if(!busy)binMove(1)};
+$('#bS').onchange=function(){bS=+$('#bS').value;bB=1;binUi()};$('#bB').onchange=function(){bB=Math.min(room[1],Math.max(1,parseInt($('#bB').value)||1));binUi()};
+function binLogin(){var p=($('#bPin').value||'').trim();if(!p){$('#binErr').textContent='Enter the cadre PIN.';return}$('#bGo').disabled=true;$('#binErr').textContent='Checking…';
+ call({action:'pin',pin:p}).then(function(){lPinOk=p;$('#bGo').disabled=false;$('#bPin').value='';if(binOn)binShow()}).catch(function(e){$('#bGo').disabled=false;$('#binErr').textContent=e.message})}
+$('#bGo').onclick=binLogin;$('#bPin').addEventListener('keydown',function(e){if(e.key==='Enter')binLogin()});
+function binName(w){return [w.shelf,w.bin].filter(function(x){return x!==''&&x!=null}).join('-')}
+function binScan(code){var who=($('#who').value||'').trim(),L=look(code),no=function(t,s){beep(false);retDone(false);lastCode='';show('err',t,s)};
+ if(!lPinOk){no('Enter the cadre PIN first','Then scan the item again.');return}
+ if(!who){no('Add your name first','Type your rank and name at the top.');return}
+ if(!L){no('Unknown barcode',esc(code)+' isn&rsquo;t in the list.');return}
+ var it=items[L.b],s=String.fromCharCode(65+bS),b=bB,s0=bS,a=area,sp=s+'-'+b;busy=true;retBusy();
+ call({action:'spot',code:L.b,shelf:s,bin:b,area:a,by:who,pin:lPinOk}).then(function(r){busy=false;pauseUntil=Date.now()+1200;if(r.unknown){no('Not saved','That item is no longer in the list.');return}
+  var w=binName(r.was);beep(true);retDone(true);lastAct=w===sp?null:{spot:1,b:L.b,area:a,was:r.was,s:s0,n:b};show('in',esc(it.n)+' is in '+sp,esc(a)+(w===sp?', it was already there':w?', was '+esc(w):''),w!==sp);hist('<b>'+sp+'</b>&nbsp;'+esc(it.n)+' · '+esc(a));
+  if($('#bX').checked&&bS===s0&&bB===b)binMove(1)})
+ .catch(function(e){busy=false;if(/PIN/i.test(e.message)){lPinOk='';binShow()}no('Not saved: '+esc(it.n),esc(e.message)+(e.net?'. Check the signal and scan it again.':'.'))})}
+function binUndo(a){lastAct=null;$$('#undoBtn,.undoB').forEach(function(b){b.disabled=true});
+ call({action:'spot',code:a.b,shelf:a.was.shelf,bin:a.was.bin,area:a.area,by:($('#who').value||'').trim(),pin:lPinOk}).then(function(){bS=a.s;bB=a.n;binUi();lastCode='';beep(true);var w=binName(a.was);show('undo','Undone',esc(items[a.b]?items[a.b].n:a.b)+(w?' is back in '+esc(w):' has no spot')+'. Now on '+String.fromCharCode(65+bS)+'-'+bB+'.')})
+ .catch(function(e){lastAct=a;show('err','Undo not saved',esc(e.message),true)})}
 var zxP=null;
 function loadZX(){return zxP=zxP||new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=res;s.onerror=function(){zxP=null;rej(new Error('The barcode reader did not load'))};document.head.appendChild(s)})}
 function start(){var v=$('#vid');$('#go').disabled=true;$('#go').textContent='Starting…';
@@ -416,7 +455,7 @@ try{var L0=JSON.parse(localStorage.getItem('ccattItems')||'null');if(L0&&Array.i
 /* opened from an item label's QR code: ?i=<barcode>&l=<R or D> goes straight to that item */
 var label=null;
 try{var SP=new URLSearchParams(location.search);if(SP.get('i')){label={c:SP.get('i').trim(),l:SP.get('l')||''};history.replaceState(null,'',location.pathname)}}catch(e){}
-function openLabel(){if(!label||busy)return;var who=($('#who').value||'').trim(),L=look(label.c);
+function openLabel(){if(!label||busy||binOn)return;var who=($('#who').value||'').trim(),L=look(label.c);
  if(!who){$('#lblN').textContent=L?items[L.b].n:label.c;$('#lblAsk').hidden=false;$('#who').focus();return}
  var c=label.c,l=label.l;label=null;$('#lblAsk').hidden=true;mode='out';if(/^[rd]/i.test(l))area=from=/^r/i.test(l)?'Ridgeway':'Darrio';ui();
  if(!L)$('#last').scrollIntoView({block:'center'});handle(c)}
