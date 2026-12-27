@@ -30,6 +30,7 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   if (q.mode !== 'navigate') return;
+  if (/\/app\.html$/.test(new URL(q.url).pathname)) return;   /* the inventory icon page: never save it as the scanner */
   /* fresh page if it arrives within 4 seconds, else the saved copy */
   var net = fetch(q).then(function (r) { return keep(PAGE, r); });
   e.waitUntil(net.catch(function () {}));
