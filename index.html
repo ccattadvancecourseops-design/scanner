@@ -80,7 +80,7 @@ h2{font-size:16px;margin:0 0 4px;font-weight:650}
 .go.flag{background:var(--red)!important;color:#fff!important}.tag.flag{background:var(--red);color:#fff}
 #cntBox h2{font-size:18px;margin-bottom:2px}#cntBox input[type=password]{width:100%;min-height:52px;font:inherit;font-size:17px;border:1px solid #a9abb0;border-radius:12px;padding:0 12px;background:#fff;color:inherit}#cntBox .pri,#cDone{width:100%}#cntErr,.why2{color:var(--red)}#cntErr:empty{display:none}.go.flag{transition:none}.dueL{list-style:none;margin:10px 0 0;padding:0}.dueL li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #e4e4e1}.dueL li div{flex:1;min-width:0}.dueL b{display:block}.dueL button{flex:none;min-width:78px}#dueM{width:100%;margin-top:8px}
 #cntS h3{font-size:22px;margin:4px 0}
-#binBox h2{font-size:18px}#binBox select,#binBox input[type=password],#binBox input[type=number]{width:100%;min-height:52px;font:inherit;font-size:17px;border:1px solid #a9abb0;border-radius:12px;padding:0 12px;background:#fff;color:inherit}.pinr{display:grid;gap:10px}.binr{display:grid;grid-template-columns:1fr 52px 64px 52px;gap:8px}.binr button{padding:0;font-size:24px}#binBox .binr input{text-align:center;font-size:20px;font-weight:650;min-width:0;padding:0}.nxt{display:flex;gap:10px;align-items:center;min-height:48px;margin-top:6px}.nxt input{width:22px;height:22px;flex:none}#binErr{color:var(--red)}#binBox .pri,#bDone{width:100%}.foot button{margin-top:6px}
+#binBox h2{font-size:18px}#binBox select,#binBox input[type=password],#binBox input[type=number]{width:100%;min-height:52px;font:inherit;font-size:17px;border:1px solid #a9abb0;border-radius:12px;padding:0 12px;background:#fff;color:inherit}.bgr{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0;max-height:256px;overflow:auto;padding:2px}.bgr button{padding:0;min-height:44px;font-size:17px}.bgr button[aria-pressed=true]{background:#17181a;color:#fff}.pks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px}.pks button{min-height:44px;padding:0 12px;background:#fff3bf}.binr.one{grid-template-columns:1fr}#bMw,#bWw{margin-bottom:10px}.bgr .whl{grid-column:1/-1}.tagp i{font-style:normal;font-size:.62em}.pinr{display:grid;gap:10px}.binr{display:grid;grid-template-columns:1fr 52px 64px 52px;gap:8px}.binr button{padding:0;font-size:24px}#binBox .binr input{text-align:center;font-size:20px;font-weight:650;min-width:0;padding:0}.nxt{display:flex;gap:10px;align-items:center;min-height:48px;margin-top:6px}.nxt input{width:22px;height:22px;flex:none}#binErr{color:var(--red)}#binBox .pri,#bDone{width:100%}.foot button{margin-top:6px}
 #appBox h2{font-size:18px}#appBox h3{font-size:17px;margin:20px 0 2px}#appBox input{width:100%;min-height:52px;font:inherit;font-size:17px;border:1px solid #a9abb0;border-radius:12px;padding:0 12px;background:#fff;color:inherit}#appBox .pri,#aDone{width:100%}#tipGo{width:auto!important}#aDone{margin-top:16px}#appErr{color:var(--red)}#appErr:empty{display:none}.abtn{display:block;text-align:center;background:var(--yel);color:#17181b;font-weight:650;text-decoration:none;border-radius:12px;padding:14px}.abtn.sm{display:inline-block;padding:11px 16px;background:#fff;border:1px solid #cfd0d3}.tip+.tip{border-top:1px solid #e4e4e1}#appBox .tip{padding:14px 0}.tip[hidden]{display:none}.tip{display:flex;gap:14px;align-items:flex-start}.tip img{width:56px;height:56px;border-radius:13px;flex:none}.tip b{font-weight:650}.tip .bt{display:flex;gap:8px;margin-top:10px}
 ::selection{background:#ffe27a;color:#17181b}input{caret-color:#a88400;font-variant-numeric:tabular-nums}h2,b{text-wrap:balance}p,.sub{text-wrap:pretty}.tally .n,.hist,.dir{font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){button:active:not(:disabled){scale:none}.pop,.pop.on,.ret .ok,.ret .ring{transition:opacity .2s!important}}
@@ -99,8 +99,9 @@ h2{font-size:16px;margin:0 0 4px;font-weight:650}
  </div>
  <div class="card" id="binBox" hidden><h2>Assign bins</h2>
   <div id="binPin" class="pinr"><p class="sub">Course-Ops only. Needs a signal.</p><label class="lb">Course-Ops PIN<input id="bPin" type="password" inputmode="numeric" autocomplete="off"></label><button id="bGo" class="pri">Continue</button></div>
-  <div id="binSet" hidden><div class="tagp"><span id="bL"></span><span id="bN"></span></div>
+  <div id="binSet" hidden><label class="nxt" id="bMw"><input id="bMu" type="checkbox"><span>Multiple bins</span></label><label class="nxt" id="bWw"><input id="bWh" type="checkbox"><span>Whole shelf, no bin</span></label><div class="tagp" id="bT"><span id="bL"></span><span id="bN"></span></div>
    <div class="binr"><select id="bS" aria-label="Shelf"></select><button id="bM" aria-label="Bin before">&minus;</button><input id="bB" type="number" min="1" inputmode="numeric" aria-label="Bin number"><button id="bP" aria-label="Next bin">+</button></div>
+   <div id="bG" class="bgr" role="group" hidden></div><div id="bK" class="pks" aria-live="polite" hidden></div>
   </div>
   <p id="binErr" role="alert"></p></div>
  <div class="card" id="cntBox" hidden><h2>Count bins</h2>
@@ -113,7 +114,7 @@ h2{font-size:16px;margin:0 0 4px;font-weight:650}
   <div class="pop" id="pop" aria-live="polite"></div>
   <div class="start" id="start"><button id="go">Start camera</button><p>Point at a label&rsquo;s barcode or QR code and hold steady until the ring fills. To scan the same item again, move off it, then back.</p></div></div>
  <div class="tally" id="tally"><span id="tallyT">No scans yet this session</span><span class="n" id="tallyN">0</span></div>
- <div class="card" id="binEnd" hidden><label class="nxt"><input id="bX" type="checkbox" checked><span>Go to the next bin after each scan</span></label><button id="bDone">Done assigning</button></div>
+ <div class="card" id="binEnd" hidden><label class="nxt" id="bXw"><input id="bX" type="checkbox" checked><span>Go to the next bin after each scan</span></label><button id="bDone">Done assigning</button></div>
  <div class="card" id="dueCard" hidden><h2 id="dueH"></h2><ul class="dueL" id="dueL"></ul><button id="dueM" hidden></button></div>
  <div class="card" id="cntEnd" hidden><button id="cDone">Done counting</button></div>
  <div class="card" id="last"><div class="res"><span class="tag undo">READY</span><div><b>Waiting for a scan</b><div class="sub">Pick an action and a site, then start the camera.</div></div></div></div>
@@ -160,7 +161,7 @@ var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){r
 var P={};try{P=JSON.parse(localStorage.getItem('ccattLive')||'{}')}catch(e){}
 function save(){try{localStorage.setItem('ccattLive',JSON.stringify(P))}catch(e){}}
 var mode=P.mode||'out',area=P.area||'Ridgeway',from=P.from||'Darrio',items={},busy=false,lastAct=null,lastCode='',lastAt=0,stream=null,timer=null;
-var binOn=false,cntOn=false,appOn=false,cntDays=0,room=null;
+var binOn=false,cntOn=false,appOn=false,cntDays=0,room=null,multi=false;
 var other=function(a){return a==='Ridgeway'?'Darrio':'Ridgeway'};
 $('#who').value=P.who||'';$('#who').addEventListener('input',function(){P.who=$('#who').value;save()});
 /* home screen icons: cadre only, shown after the PIN under "Cadre: main inventory" */
@@ -202,7 +203,7 @@ var once=false,listAt=0,gen=0;
 function setItems(l){items={};ALT={};l.forEach(function(i){if(i.r0==null){i.r0=i.r;i.d0=i.d}items[i.b]=i;var n=normC(i.b);if(!ALT[n])ALT[n]={b:i.b,m:1};(i.x||[]).forEach(function(a){ALT[normC(a[0])]={b:i.b,m:Math.max(1,+a[1]||1)}})});Object.keys(items).forEach(recount)}
 function keepItems(){try{localStorage.setItem('ccattItems',JSON.stringify({at:listAt,once:once,cnt:cntDays,l:Object.keys(items).map(function(k){return items[k]})}))}catch(e){}}
 function hhmm(t){var d=new Date(t),o={hour:'numeric',minute:'2-digit'};if(d.toDateString()!==new Date().toDateString()){o.month='short';o.day='numeric'}return d.toLocaleString([],o)}
-function loadItems(quiet){var g=gen;return call({action:'items'}).then(function(d){once=!!d.once;online=true;room=d.room||null;cntDays=+d.cnt||0;binReady();if(g!==gen){pill();return}listAt=Date.now();setItems(d.items);keepItems();pill();if(cntOn)dueUi()})
+function loadItems(quiet){var g=gen;return call({action:'items'}).then(function(d){once=!!d.once;online=true;room=d.room||null;multi=!!d.multi;cntDays=+d.cnt||0;binReady();if(g!==gen){pill();return}listAt=Date.now();setItems(d.items);keepItems();pill();if(cntOn)dueUi()})
  .catch(function(e){online=false;pill();if(quiet)return;if(listAt)show('undo','No signal','Using the item list from '+hhmm(listAt)+(once?'. Keep scanning: scans wait on this phone and send when the signal is back.':'.'));else show('err','Can’t reach the Google Sheet',esc(e.message)+'. Check the signal and reload.')})}
 
 /* ---------- scans waiting to send ----------
@@ -371,7 +372,7 @@ function toBox(pts){var v=$('#vid'),W=v.clientWidth,H=v.clientHeight,w=v.videoWi
 function show(kind,title,sub,undo){if(sub!=='saving…')pop(kind,title,sub,undo);$('#last').innerHTML='<div class="res"><span class="tag '+kind+'">'+{in:binOn?'BIN':cntOn?'COUNT':'IN',out:'OUT',xfer:'MOVE',err:'CHECK',undo:binOn?'DONE':'UNDONE'}[kind]+'</span><div><b>'+title+'</b><div class="sub">'+sub+'</div>'+(undo?'<button class="undo" id="undoBtn">Undo</button>':'')+'</div></div>';
  if(undo)$('#undoBtn').onclick=doUndo}
 function sites(i){return ['Ridgeway','Darrio'].map(function(a){var q=a==='Ridgeway'?i.r:i.d,p=a==='Ridgeway'?i.pr:i.pd;return esc(a)+' '+q+(p?' of '+p:'')+(p&&q<p?' <span class="low">(low)</span>':'')}).join(' · ')}
-function upd(it){var i=items[it.barcode]||{b:it.barcode};i.n=it.common||it.name;i.r0=it.qty.Ridgeway;i.d0=it.qty.Darrio;i.pr=it.par.Ridgeway;i.pd=it.par.Darrio;if(it.counted){i.cr=it.counted.Ridgeway;i.cd=it.counted.Darrio;i.fr=it.check.Ridgeway;i.fd=it.check.Darrio}items[it.barcode]=i;recount(it.barcode);return i}
+function upd(it){var i=items[it.barcode]||{b:it.barcode};i.n=it.common||it.name;if('rwMore' in it){i.sr=binName({shelf:it.rwShelf,bin:it.rwBin,more:it.rwMore});i.sd=binName({shelf:it.dShelf,bin:it.dBin,more:it.dMore})}i.r0=it.qty.Ridgeway;i.d0=it.qty.Darrio;i.pr=it.par.Ridgeway;i.pd=it.par.Darrio;if(it.counted){i.cr=it.counted.Ridgeway;i.cd=it.counted.Darrio;i.fr=it.check.Ridgeway;i.fd=it.check.Darrio}items[it.barcode]=i;recount(it.barcode);return i}
 function hist(t){$('#histCard').hidden=false;var li=document.createElement('li');li.innerHTML='<div>'+t+'</div><span>'+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</span>';$('#hist').insertBefore(li,$('#hist').firstChild);while($('#hist').children.length>30)$('#hist').lastChild.remove()}
 var ALT={},curMult=1,linkCode=null,linkTo=null,lPinOk='',opsPin='',opsAt=0;   /* lPinOk: cadre. opsPin: Course-Ops, for linking barcodes and assigning bins, kept 15 minutes */
 function normC(v){var x=String(v==null?'':v).trim().replace(/^\][A-Za-z]\d/,'').replace(/\u001d/g,''),g=/^01(\d{14})/.exec(x);if(g)x=g[1];if(/^\d{12,14}$/.test(x))x=('00'+x).slice(-14);return x.toUpperCase()}
@@ -466,32 +467,45 @@ function doUndo(){var a=lastAct;if(!a)return;if(a.spot){binUndo(a);return}lastAc
   tell(a.barcode,n,err?' · sends when the signal is back':'')})}
 /* ---------- assign bins (Course-Ops) ----------
    Pick a bin, scan the item that goes in it. Not queued: each one must reach the sheet before the bin moves on. */
-var HUES=['#1db320','#9987ea','#fc6d12','#10bfae','#fc3fa2','#d9dce1','#b0e522','#a25a09','#86867c','#fca2fc','#08776a','#fcb490','#5f8200','#ab2dcf','#8df2d0'],CALL='ALPHA BRAVO CHARLIE DELTA ECHO FOXTROT GOLF HOTEL INDIA JULIET KILO LIMA MIKE NOVEMBER OSCAR PAPA QUEBEC ROMEO SIERRA TANGO UNIFORM VICTOR WHISKEY XRAY YANKEE ZULU'.split(' ');
-var bS=0,bB=1,binWant=null,cntWant=null;try{binWant=new URLSearchParams(location.search).get('bins');cntWant=new URLSearchParams(location.search).get('count')}catch(e){}
+var HUES=['#1db320','#9987ea','#fc6d12','#10bfae','#fc3fa2','#d9dce1','#b0e522','#a25a09','#86867c','#fca2fc','#08776a','#fcb490','#5f8200','#ab2dcf','#8df2d0'];
+/* shelves run A to Z, then AA, BB up to ZZ */
+function shAt(n){var c=String.fromCharCode(65+n%26);return n>25?c+c:c}
+function isSh(x){return /^([A-Z])\1?$/.test(x)}
+function spNo(s){if(!s)return 1e6;var p=s.split(',')[0].split('-');return isSh(p[0])?(p[0].charCodeAt(0)-65+(p[0].length>1?26:0))*1000+(+p[1]||0):1e5}
+var bS=0,bB=1,bPk=[],binWant=null,cntWant=null;try{binWant=new URLSearchParams(location.search).get('bins');cntWant=new URLSearchParams(location.search).get('count')}catch(e){}
 function footUi(){$('#binOpen').hidden=!room||binOn||cntOn;$('#cntOpen').hidden=!cntDays||binOn||cntOn;$('#appOpen').hidden=appOn;if(appOn&&(binOn||cntOn))appHide(1)}
-function binUi(){var h=HUES[bS%HUES.length],L=String.fromCharCode(65+bS);$('#bL').style.borderColor=h;$('#bL').innerHTML='<small>'+CALL[bS]+'</small>'+L;$('#bN').style.borderColor=h;$('#bN').textContent=bB;$('#bS').value=bS;$('#bB').value=bB}
+function binUi(){var h=HUES[bS%HUES.length],L=shAt(bS);$('#bL').style.borderColor=h;$('#bL').innerHTML=L;$('#bN').style.borderColor=h;var w=binWh();if(w)$('#bN').innerHTML='<i>No bin</i>';else $('#bN').textContent=bB;$('#bS').value=bS;$('#bB').value=bB;
+ var m=binMu();$('#bMw').hidden=!multi;$('#bT').hidden=$('#bWw').hidden=m;$('#bM').hidden=$('#bB').hidden=$('#bP').hidden=$('#bXw').hidden=m||w;$('#bG').hidden=$('#bK').hidden=!m;$('.binr').classList.toggle('one',m||w);if(!m)return;
+ var g='<button type="button" class="whl" data-bk="'+L+'" aria-pressed="'+(bPk.indexOf(L)>=0)+'">Shelf '+L+', no bin</button>',n,x;for(n=1;n<=room[1];n++){x=L+'-'+n;g+='<button type="button" data-bk="'+x+'" aria-label="Bin '+x+'" aria-pressed="'+(bPk.indexOf(x)>=0)+'">'+n+'</button>'}$('#bG').innerHTML=g;$('#bG').setAttribute('aria-label','Bins on shelf '+L);
+ $('#bK').innerHTML=bPk.map(function(x){return '<button type="button" data-bk="'+x+'" aria-label="Take off '+x+'">'+(isSh(x)?'Shelf '+x:x)+' &times;</button>'}).join('')||'<span class="sub">Tap every bin the item is in, then scan it once. You can change shelves and keep picking.</span>'}
+function binMu(){return multi&&$('#bMu').checked}
+function binWh(){return !binMu()&&$('#bWh').checked}
+function putIn(s){return isSh(s)?'on shelf '+s:'in '+String(s).split(', ').map(function(x){return isSh(x)?'shelf '+x:x}).join(', ')}
+function binPk(e){var b=e.target.closest('[data-bk]');if(!b||busy)return;var x=b.dataset.bk,i=bPk.indexOf(x);if(i<0)bPk.push(x);else bPk.splice(i,1);bPk.sort(function(a,c){return spNo(a)-spNo(c)});var t=$('#bG').scrollTop,g=b.parentNode.id==='bG';binUi();$('#bG').scrollTop=t;var f=$('#bG [data-bk="'+x+'"]');if(g&&f)f.focus()}
 function binMove(d){bB+=d;if(bB>room[1]){if(bS+1<room[0]){bS++;bB=1}else bB=room[1]}if(bB<1){if(bS){bS--;bB=room[1]}else bB=1}binUi()}
 function binReady(){footUi();if(cntDays&&cntWant!==null){if(/^[rd]/i.test(cntWant))area=/^r/i.test(cntWant)?'Ridgeway':'Darrio';cntWant=null;history.replaceState(null,'',location.pathname);cntShow();return}if(room&&binWant!==null){if(/^[rd]/i.test(binWant))area=/^r/i.test(binWant)?'Ridgeway':'Darrio';binWant=null;history.replaceState(null,'',location.pathname);binShow()}}
-function binShow(){binOn=true;if(Date.now()-opsAt>9e5)opsPin='';lastAct=null;$('#bS').innerHTML=CALL.slice(0,room[0]).map(function(n,i){return '<option value="'+i+'">'+String.fromCharCode(65+i)+', '+n.charAt(0)+n.slice(1).toLowerCase()+'</option>'}).join('');$('#binBox').hidden=false;footUi();$('#binPin').hidden=!!opsPin;$('#binSet').hidden=!opsPin;$('#binErr').textContent='';ui();binUi();window.scrollTo(0,0)}
-function binHide(){binOn=false;opsPin='';$('#bPin').value='';$('#binBox').hidden=true;footUi();lastAct=null;lastCode='';ui();show('undo','Done assigning bins','Scans take out, put in and move again.')}
+function binShow(){binOn=true;if(Date.now()-opsAt>9e5)opsPin='';lastAct=null;$('#bS').innerHTML=Array.apply(null,Array(room[0])).map(function(z,i){return '<option value="'+i+'">'+shAt(i)+'</option>'}).join('');$('#binBox').hidden=false;footUi();$('#binPin').hidden=!!opsPin;$('#binSet').hidden=!opsPin;$('#binErr').textContent='';ui();binUi();window.scrollTo(0,0)}
+function binHide(){binOn=false;opsPin='';bPk=[];$('#bMu').checked=$('#bWh').checked=false;$('#bPin').value='';$('#binBox').hidden=true;footUi();lastAct=null;lastCode='';ui();show('undo','Done assigning bins','Scans take out, put in and move again.')}
 $('#binOpen').onclick=binShow;$('#bDone').onclick=function(){if(!busy)binHide()};
-$('#bM').onclick=function(){if(!busy)binMove(-1)};$('#bP').onclick=function(){if(!busy)binMove(1)};
+$('#bG').onclick=$('#bK').onclick=binPk;$('#bWh').onchange=$('#bMu').onchange=function(){lastCode='';binUi()};$('#bM').onclick=function(){if(!busy)binMove(-1)};$('#bP').onclick=function(){if(!busy)binMove(1)};
 $('#bS').onchange=function(){bS=+$('#bS').value;bB=1;binUi()};$('#bB').onchange=function(){bB=Math.min(room[1],Math.max(1,parseInt($('#bB').value)||1));binUi()};
 function binLogin(){var p=($('#bPin').value||'').trim();if(!p){$('#binErr').textContent='Enter the Course-Ops PIN.';return}$('#bGo').disabled=true;$('#binErr').textContent='Checking…';
  call({action:'pin',pin:p,ops:true}).then(function(){opsPin=p;opsAt=Date.now();$('#bGo').disabled=false;$('#bPin').value='';if(binOn)binShow()}).catch(function(e){$('#bGo').disabled=false;$('#binErr').textContent=e.message})}
 $('#bGo').onclick=binLogin;$('#bPin').addEventListener('keydown',function(e){if(e.key==='Enter')binLogin()});
-function binName(w){return [w.shelf,w.bin].filter(function(x){return x!==''&&x!=null}).join('-')}
+function binName(w){return [[w.shelf,w.bin].filter(function(x){return x!==''&&x!=null}).join('-'),w.more].filter(Boolean).join(', ')}
 function binScan(code){var who=($('#who').value||'').trim(),L=look(code),no=function(t,s){beep(false);retDone(false);lastCode='';show('err',t,s)};
  if(Date.now()-opsAt>9e5){opsPin='';binShow()}if(!opsPin){no('Enter the Course-Ops PIN first','Then scan the item again.');return}
  if(!who){no('Add your name first','Type your rank and name at the top.');return}
  if(!L){no('Unknown barcode',esc(code)+' isn&rsquo;t in the list.');return}
- var it=items[L.b],s=String.fromCharCode(65+bS),b=bB,s0=bS,a=area,sp=s+'-'+b;busy=true;retBusy();
- call({action:'spot',code:L.b,shelf:s,bin:b,area:a,by:who,pin:opsPin}).then(function(r){busy=false;opsAt=Date.now();pauseUntil=Date.now()+1200;if(r.unknown){no('Not saved','That item is no longer in the list.');return}
-  var w=binName(r.was);beep(true);retDone(true);lastAct=w===sp?null:{spot:1,b:L.b,area:a,was:r.was,s:s0,n:b};show('in',esc(it.n)+' is in '+sp,esc(a)+(w===sp?', it was already there':w?', was '+esc(w):''),w!==sp);hist('<b>'+sp+'</b>&nbsp;'+esc(it.n)+' · '+esc(a));
-  if($('#bX').checked&&bS===s0&&bB===b)binMove(1)})
+ var m=binMu(),w1=binWh(),pk=bPk.slice();if(m&&!pk.length){no('Pick the bins first','Tap every bin it is in, then scan it again.');return}
+ var it=items[L.b],s=shAt(bS),b=bB,s0=bS,a=area,sp=m?pk.join(', '):w1?s:s+'-'+b,q={action:'spot',code:L.b,shelf:s,bin:w1?'':b,area:a,by:who,pin:opsPin};if(m){var f=pk[0].split('-');q.shelf=f[0];q.bin=f[1]||'';q.more=pk.slice(1).join(', ')}busy=true;retBusy();
+ call(q).then(function(r){busy=false;opsAt=Date.now();pauseUntil=Date.now()+1200;if(r.unknown){no('Not saved','That item is no longer in the list.');return}
+  var w=binName(r.was);beep(true);retDone(true);if(r.item)upd(r.item);if(r.same){lastAct=null;show('in',esc(it.n)+' is '+esc(putIn(w)),'It was already there. To change its bins, turn on Multiple bins.');return}lastAct=w===sp?null:{spot:1,b:L.b,area:a,was:r.was,s:s0,n:b,wh:w1,pk:m?pk:null};show('in',esc(it.n)+' is '+putIn(sp),esc(a)+(w===sp?', it was already there':w?', was '+esc(w):''),w!==sp);hist('<b>'+sp+'</b>&nbsp;'+esc(it.n)+' · '+esc(a));
+  if(m){if(bPk.join()===pk.join()){bPk=[];binUi()}return}
+  if(!w1&&$('#bX').checked&&bS===s0&&bB===b)binMove(1)})
  .catch(function(e){busy=false;if(/PIN/i.test(e.message)){opsPin='';binShow()}no('Not saved: '+esc(it.n),esc(e.message)+(e.net?'. Check the signal and scan it again.':'.'))})}
 function binUndo(a){lastAct=null;$$('#undoBtn,.undoB').forEach(function(b){b.disabled=true});
- call({action:'spot',code:a.b,shelf:a.was.shelf,bin:a.was.bin,area:a.area,by:($('#who').value||'').trim(),pin:opsPin}).then(function(){bS=a.s;bB=a.n;binUi();lastCode='';beep(true);var w=binName(a.was);show('undo','Undone',esc(items[a.b]?items[a.b].n:a.b)+(w?' is back in '+esc(w):' has no spot')+'. Now on '+String.fromCharCode(65+bS)+'-'+bB+'.')})
+ call({action:'spot',code:a.b,shelf:a.was.shelf,bin:a.was.bin,more:a.was.more||'',area:a.area,by:($('#who').value||'').trim(),pin:opsPin}).then(function(r){if(r.item)upd(r.item);bS=a.s;bB=a.n;$('#bMu').checked=!!a.pk;if(a.pk)bPk=a.pk;else $('#bWh').checked=!!a.wh;binUi();lastCode='';beep(true);var w=binName(a.was);show('undo','Undone',esc(items[a.b]?items[a.b].n:a.b)+(w?' is back '+esc(putIn(w)):' has no spot')+(a.pk?'. Its bins are picked again.':'. Now on '+(a.wh?'shelf ':'')+shAt(bS)+(a.wh?'':'-'+bB)+'.'))})
  .catch(function(e){lastAct=a;show('err','Undo not saved',esc(e.message),true)})}
 /* ---------- count bins (cadre) ----------
    Blind: the phone never shows the expected number first. The sheet compares, and a count that differs is saved only after a second look. */
@@ -508,12 +522,12 @@ function cInfo(i,a){var R=a==='Ridgeway';return{t:R?i.cr:i.cd,f:R?i.fr:i.fd,s:R?
 function daysAgo(t){return Math.max(0,Math.floor((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/DAY+.5))}
 function cWhen(t){if(!t)return 'Never counted';var n=daysAgo(t);return 'Last counted '+(n<1?'today':n===1?'yesterday':n+' days ago')}
 function dueList(a){return Object.keys(items).map(function(k){var i=items[k],c=cInfo(i,a);return{i:i,f:c.f,t:c.t,s:c.s||'',d:c.t?daysAgo(c.t):1e6}}).filter(function(x){return kept(x.i,a)&&(x.f||x.d>=(x.i.iv||90))})
- .sort(function(x,y){return(x.f?0:1)-(y.f?0:1)||y.d-x.d||(x.s||'~').localeCompare(y.s||'~','en',{numeric:true})||x.i.n.localeCompare(y.i.n)})}
+ .sort(function(x,y){return(x.f?0:1)-(y.f?0:1)||y.d-x.d||spNo(x.s)-spNo(y.s)||x.i.n.localeCompare(y.i.n)})}
 function dueUi(){var on=cntOn&&!!lPinOk;$('#dueCard').hidden=$('#cntEnd').hidden=!on;if(!on)return;
  var L=dueList(area),n=L.length,all=Object.keys(items).filter(function(k){return kept(items[k],area)}).length,top=dueAll?L:L.slice(0,6);
  $('#dueT').textContent='Scan a bin\u2019s label, count what is there, then type the number.';
  $('#dueH').textContent=n?n+' of '+all+' bins due at '+area:'All caught up at '+area;
- $('#dueL').innerHTML=top.map(function(x){return '<li><div><b>'+esc(x.i.n)+'</b><span class="sub">'+(x.s?'Bin '+esc(x.s)+'. ':'')+esc(cWhen(x.t))+(x.t&&!x.f?', due every '+(x.i.iv||90):'')+(x.f?'<br><span class="why2">'+esc(x.f)+'</span>':'')+'</span></div><button data-cnt="'+esc(x.i.b)+'" aria-label="Count '+esc(x.i.n)+'">Count</button></li>'}).join('')||'<li><div class="sub">No bins are due here. You can still scan one to count it.</div></li>';
+ $('#dueL').innerHTML=top.map(function(x){return '<li><div><b>'+esc(x.i.n)+'</b><span class="sub">'+(x.s?(/,/.test(x.s)?'Bins ':isSh(x.s)?'Shelf ':'Bin ')+esc(x.s)+'. ':'')+esc(cWhen(x.t))+(x.t&&!x.f?', due every '+(x.i.iv||90):'')+(x.f?'<br><span class="why2">'+esc(x.f)+'</span>':'')+'</span></div><button data-cnt="'+esc(x.i.b)+'" aria-label="Count '+esc(x.i.n)+'">Count</button></li>'}).join('')||'<li><div class="sub">No bins are due here. You can still scan one to count it.</div></li>';
  $('#dueM').hidden=n<=top.length;$('#dueM').textContent='Show all '+n}
 $('#dueM').onclick=function(){dueAll=true;dueUi()};
 $('#dueL').addEventListener('click',function(e){var b=e.target.dataset.cnt;if(b&&!busy)cntScan(b)});
@@ -524,7 +538,7 @@ function cntScan(code){var L=look(code),no=function(t,s){beep(false);retDone(fal
  var i=items[L.b];if(!kept(i,area)&&!onHand(i,area)){no(esc(i.n)+' isn&rsquo;t kept at '+esc(area),'Check the site at the top.');return}
  if(qGet().some(function(e){return!e.err})){pump();no('Scans are still waiting to send','Count after they are sent, or the numbers would be off.');return}
  popOff();cAt={b:L.b,a:area};cSaw=null;busy=true;beep(true);cntAsk('')}
-function cntAsk(v){var i=items[cAt.b],c=cInfo(i,cAt.a);cSaw=null;$('#cName').textContent=i.n;$('#cSub').textContent='How many are '+(c.s?'in bin '+c.s:'on the shelf')+' at '+cAt.a+'?'+(i.k?' Count the extras in the cage too.':'');$('#cErr').textContent='';$('#cAsk').hidden=false;$('#cOff').hidden=true;$('#cntS').hidden=false;$('#cQ').value=v;$('#cOk').disabled=false;$('#cOk').textContent='Check my count';$('#cQ').focus()}
+function cntAsk(v){var i=items[cAt.b],c=cInfo(i,cAt.a);cSaw=null;$('#cName').textContent=i.n;$('#cSub').textContent='How many are '+(/,/.test(c.s||'')?'in '+(c.s.split(', ').some(isSh)?'':'bins ')+c.s.split(', ').map(function(x){return isSh(x)?'shelf '+x:x}).join(', ').replace(/, ([^,]*)$/,' and $1')+' together':isSh(c.s||'')?'on shelf '+c.s:c.s?'in bin '+c.s:'on the shelf')+' at '+cAt.a+'?'+(i.k?' Count the extras in the cage too.':'');$('#cErr').textContent='';$('#cAsk').hidden=false;$('#cOff').hidden=true;$('#cntS').hidden=false;$('#cQ').value=v;$('#cOk').disabled=false;$('#cOk').textContent='Check my count';$('#cQ').focus()}
 function cntShut(){$('#cntS').hidden=true;cAt=null;busy=false;retReset();lastCode='';pauseUntil=Date.now()+1200}
 $('#cM').onclick=function(){$('#cQ').value=Math.max(0,(parseInt($('#cQ').value)||0)-1)};$('#cP').onclick=function(){$('#cQ').value=(parseInt($('#cQ').value)||0)+1};
 $('#cNo').onclick=function(){cntShut();show('undo','Canceled','No count was saved.')};
