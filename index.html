@@ -18,8 +18,9 @@
 body{font:16px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 :focus-visible{outline:2px solid #2866e0;outline-offset:2px}
 header{background:#111113;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:6}
-header img{width:42px;height:42px}header b{display:block;font-size:16px;font-weight:650;line-height:1.25}header span{color:#a9abb1;font-size:13px}
-.sync{margin-left:auto;font-size:13px;font-weight:500;color:#e8e9eb;background:#26272b;padding:7px 12px;border-radius:99px;white-space:nowrap}.sync:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fbf71;margin-right:8px;vertical-align:1px}.sync.wait1:before{background:var(--yel)}.sync.bad:before{background:#ff5468}
+header img{width:42px;height:42px}header h1{margin:0;letter-spacing:0;color:inherit;display:block;font-size:16px;font-weight:650;line-height:1.25}header span{color:#a9abb1;font-size:13px}
+.hd{min-width:0}#hdW{position:relative;display:block;min-height:0;max-width:100%;padding:0;background:none;box-shadow:none;border-radius:4px;color:#d5d7db;font-size:13px;font-weight:500;line-height:1.45;overflow:visible;white-space:nowrap;text-align:left}#hdW span{color:inherit;display:inline-block;max-width:42vw;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#hdW u{color:#f6c800;text-underline-offset:3px;margin-left:8px}#hdW:after{content:'';position:absolute;inset:-22px -10px -10px}
+.sync{flex:none;margin-left:auto;font-size:13px;font-weight:500;color:#e8e9eb;background:#26272b;padding:7px 12px;border-radius:99px;white-space:nowrap}.sync:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fbf71;margin-right:8px;vertical-align:1px}.sync.wait1:before{background:var(--yel)}.sync.bad:before{background:#ff5468}
 main{padding:14px 14px calc(14px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
 .card{background:#fff;border-radius:16px;box-shadow:var(--sh);padding:14px;margin-bottom:14px}
 label.nm,.lb{display:block;font-size:14px;font-weight:550}label.nm input{margin-top:6px}.lb{margin:14px 0 6px}.lb input{margin-top:6px}
@@ -32,7 +33,7 @@ button{font:inherit;font-weight:600;min-height:46px;border:0;border-radius:11px;
 .seg button{background:transparent;box-shadow:none;color:var(--mute);min-height:44px;padding:0 6px;border-radius:10px}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.05)}
 .dir{display:flex;align-items:center;gap:7px;margin-top:12px}.dir b{font-weight:650}.dir button{margin-left:auto}
 .row{display:flex;gap:10px;align-items:center;margin-top:10px}.qty{display:flex}.qty input{width:64px;text-align:center}.row .lab{color:var(--mute);font-size:14px;flex:1}
-.cam{position:relative;background:#0c0c0d;border-radius:16px 16px 0 0;overflow:hidden;aspect-ratio:3/4;max-height:62vh;width:100%}
+.cam{position:relative;background:#0c0c0d;border-radius:16px 16px 0 0;overflow:hidden;aspect-ratio:3/4;max-height:max(270px,min(62vh,calc(100vh - var(--ct,380px))));width:100%}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}
 .ret{position:absolute;left:14%;top:34%;width:72%;height:26%;pointer-events:none;transition:left .22s ease,top .22s ease,width .22s ease,height .22s ease}
 .ret i{position:absolute;width:30px;height:30px;border:0 solid var(--yel);transition:border-color .2s}.ret.lock i,.ret.hold i{border-color:#fff}.ret.done i{border-color:#3ddc84}
@@ -76,6 +77,7 @@ h2{font-size:16px;margin:0 0 4px;font-weight:650}
 .wait li>div{min-width:0}.wait li .why{color:var(--red);font-weight:600}.wait .bt{align-self:center;display:flex;gap:6px;flex:none}.wait .bt button{min-height:44px;font-size:14px;padding:0 12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ret.hold .ring .fg{animation:fill var(--hold,1s) linear forwards!important}}
 .tagp{display:flex;gap:10px;margin:10px 0}.tagp span{flex:1;display:grid;place-items:center;height:78px;border-radius:10px;background:#17181a;color:#fff;border-bottom:12px solid;font-size:42px;font-weight:750;line-height:1}.tagp small{font-size:11px;letter-spacing:.09em;margin-bottom:-6px}#binBox input::-webkit-inner-spin-button{appearance:none}#binBox input{-moz-appearance:textfield}
+.ord{margin:12px 0 0;padding:12px;border-radius:12px;background:#fff6cf}.ord p{margin:0 0 8px;font-size:15px;font-weight:600;text-align:center}.ord .seg{display:flex;gap:8px;padding:0;background:none}.ord .seg button{flex:1;min-height:48px;background:#fff;color:#17181a;border-radius:10px;box-shadow:inset 0 0 0 1px #c9bd8c}.ord .seg button.on{background:#17181a;color:#fff;box-shadow:none}
 .chg{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px 0 0;min-height:64px;padding:8px 12px;border-radius:12px;background:#f3f3f1;text-align:center}.chg+.chg{margin-top:6px}.chg small{display:block;font-size:13px;color:#5d6068}.chg b{font-size:24px;font-weight:700;line-height:1.15}.chg i{font-style:normal;font-size:22px;color:#5d6068}.chg.off{display:block;background:#fdecec}.chg.off b{display:block;font-size:17px;color:var(--red)}.chg.off small{font-size:14px;color:#3a3c41;margin-top:2px}
 .go.flag{background:var(--red)!important;color:#fff!important}.tag.flag{background:var(--red);color:#fff}
 #cntBox h2{font-size:18px;margin-bottom:2px}#cntBox input[type=password]{width:100%;min-height:52px;font:inherit;font-size:17px;border:1px solid #a9abb0;border-radius:12px;padding:0 12px;background:#fff;color:inherit}#cntBox .pri,#cDone{width:100%}#cntErr,.why2{color:var(--red)}#cntErr:empty{display:none}.go.flag{transition:none}.dueL{list-style:none;margin:10px 0 0;padding:0}.dueL li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #e4e4e1}.dueL li div{flex:1;min-width:0}.dueL b{display:block}.dueL button{flex:none;min-width:78px}#dueM{width:100%;margin-top:8px}
@@ -84,13 +86,32 @@ h2{font-size:16px;margin:0 0 4px;font-weight:650}
 #appBox h2{font-size:18px}#appBox h3{font-size:17px;margin:20px 0 2px}#appBox input{width:100%;min-height:52px;font:inherit;font-size:17px;border:1px solid #a9abb0;border-radius:12px;padding:0 12px;background:#fff;color:inherit}#appBox .pri,#aDone{width:100%}#tipGo{width:auto!important}#aDone{margin-top:16px}#appErr{color:var(--red)}#appErr:empty{display:none}.abtn{display:block;text-align:center;background:var(--yel);color:#17181b;font-weight:650;text-decoration:none;border-radius:12px;padding:14px}.abtn.sm{display:inline-block;padding:11px 16px;background:#fff;border:1px solid #cfd0d3}.tip+.tip{border-top:1px solid #e4e4e1}#appBox .tip{padding:14px 0}.tip[hidden]{display:none}.tip{display:flex;gap:14px;align-items:flex-start}.tip img{width:56px;height:56px;border-radius:13px;flex:none}.tip b{font-weight:650}.tip .bt{display:flex;gap:8px;margin-top:10px}
 ::selection{background:#ffe27a;color:#17181b}input{caret-color:#a88400;font-variant-numeric:tabular-nums}h2,b{text-wrap:balance}p,.sub{text-wrap:pretty}.tally .n,.hist,.dir{font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){button:active:not(:disabled){scale:none}.pop,.pop.on,.ret .ok,.ret .ring{transition:opacity .2s!important}}
+.si{display:inline-block;margin-right:12px;white-space:nowrap}
+main>.card:first-child{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}main>.card:first-child>*{margin-top:0;margin-bottom:0}
+#bMw,#bWw{margin:0}#binSet .tagp{margin-top:8px}
+.staff{padding:6px 14px}.staff button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:0 2px;background:none;box-shadow:none;border-radius:0;text-align:left}.staff button+button{border-top:1px solid var(--line)}.staff button[hidden]{display:none}.staff button:after{content:'';width:9px;height:9px;border:solid #85878e;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:5px;flex:none}.staff small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+.tls{position:absolute;right:10px;top:10px;display:grid;gap:8px;z-index:2}.tls button{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(12,12,13,.62);color:#fff;box-shadow:none;font-size:15px}.tls button[hidden]{display:none}.tls button[aria-pressed=true]{background:var(--yel);color:#17181b}
+.fndb{width:100%;margin-bottom:14px}.fbox{height:min(82vh,82dvh);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}.fh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.fh h2{font-size:20px;margin:0}.fbox input{font-size:17px;flex:none}.fbox ul{list-style:none;margin:10px -18px 0;padding:0 18px 12px;overflow:auto;flex:1;overscroll-behavior:contain}.fbox li{border-top:1px solid var(--line)}.fbox li:first-child{border-top:0}.fbox li.sub{padding:14px 0}.fbox li button{display:block;width:100%;text-align:left;background:none;box-shadow:none;border-radius:0;padding:11px 2px}.fbox li b{display:block;font-weight:600;line-height:1.3}.fbox li small{display:block;color:var(--mute);font-size:14px;font-weight:400}.fbox>p{margin:0;padding:8px 0}.fbox>p:empty{display:none}
+#whoT{display:block;margin-top:6px;font-size:14px;font-weight:450;color:var(--red)}#whoT[hidden]{display:none}.nm.need input{box-shadow:inset 0 0 0 2px var(--red)}.pop .bt2,.res .bt2{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pop .bt2 button,.res .bt2 button{margin-top:0;font-size:14px;padding:0 14px;min-height:44px}
+@media(max-width:375px){.acts button{font-size:15.5px;padding:0 10px}.acts #aNo{padding:0 14px}}
+@media(max-height:700px){.cam .start p{font-size:13px}.pop{left:8px;right:8px;bottom:8px;padding:12px 14px}}
+.hist li{align-items:center}.hist .hr{display:flex;align-items:center;gap:10px;flex:none}.hist .hr button{min-height:44px;padding:0 14px;font-size:14px}.hist li.gone>div:first-child{text-decoration:line-through;color:var(--mute)}#aRe{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fff7d6;font-size:14px;line-height:1.35}
+.cam:has(+.tally[hidden]){border-radius:16px;margin-bottom:14px}
+.sw{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fff6d6;font-weight:600}
+#binEnd .nxt{margin:0;min-height:48px;align-items:center}#binEnd #bDone{margin-top:8px}.nxt input{accent-color:#17181a}
+.byu{display:block;margin:2px 0 3px;color:#17181a;font-weight:650}
+.cg{font-weight:700;color:#17181a;white-space:nowrap}
+#cPt{border-top:1px solid #e4e5e0;padding-top:12px;margin-bottom:12px}#cPt p{margin:0 0 8px;font-size:14px;color:#5f6166}#cPt label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px;padding:3px 0}#cPt input{width:104px;min-height:44px;font-size:18px;font-weight:600;text-align:center;margin:0;padding:0 8px}
+.chips.c5{grid-template-columns:repeat(5,1fr)}
+.cwk{position:relative;height:52px;margin:2px 0 6px}.cwk>i{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:2px;background:#e1e2dd;overflow:hidden}.cwk>i>b{display:block;height:100%;width:0;border-radius:2px;background:#17181a}.cwk>svg{position:absolute;bottom:2px;left:0;width:66px;height:50.6px;overflow:visible}.cwt{margin:0;font-size:14px;font-weight:600}.stc{display:flex;flex-direction:column;align-items:center}.stc svg{width:104px;height:90px;margin-bottom:-3px;position:relative;z-index:1;pointer-events:none}.tally{position:relative}#napC{position:absolute;left:10px;bottom:3px;width:98px;height:75px;z-index:2;overflow:visible;pointer-events:none;display:none}.tally.zz #napC{display:block}.tally.zz{padding-left:120px;color:#fff;font-weight:600}.tally.zz #tallyT,#tallyW:empty{display:none}#napC.stp{height:144px;bottom:-9px}body:has(#pop.on.hc) #stC{visibility:hidden!important}
+@media(max-height:700px){.stc svg{width:80px;height:69px}.cam .start{gap:10px;padding:12px}}
 </style>
 </head>
 <body>
-<header><img src="data:image/png;base64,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" alt=""><div><b>CCATT Advance</b><span>Live scanner</span></div><div class="sync wait1" id="sync" role="status">Connecting&hellip;</div></header>
+<header><img src="data:image/png;base64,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" alt=""><div class="hd"><h1>CCATT Advance</h1><span id="hdS">Live scanner</span><button id="hdW" hidden></button></div><div class="sync wait1" id="sync" role="status">Connecting&hellip;</div></header>
 <main>
  <div class="card">
-  <label class="nm">Your rank and name<input id="who" placeholder="SSgt Smith" autocomplete="name"></label>
+  <label class="nm">Your rank and name<input id="who" placeholder="SSgt Smith" autocomplete="name" aria-describedby="whoT"><span id="whoT" hidden>Type this first. This phone remembers it.</span></label>
   <div id="lblAsk" hidden><p>You scanned <b id="lblN"></b>.<br><span class="sub">Type your rank and name first. This phone remembers it.</span></p><button id="lblGo" class="pri">Continue</button></div>
   <div class="seg mode" role="group" aria-label="Action"><button data-m="out" class="on">Take out</button><button data-m="in">Put in</button><button data-m="xfer">Move</button></div>
   <div class="seg area" role="group" aria-label="Location"><button data-a="Ridgeway" class="on">Ridgeway</button><button data-a="Darrio">Darrio</button></div>
@@ -106,15 +127,17 @@ h2{font-size:16px;margin:0 0 4px;font-weight:650}
   <p id="binErr" role="alert"></p></div>
  <div class="card" id="cntBox" hidden><h2>Count bins</h2>
   <div id="cntPin" class="pinr"><p class="sub">Cadre only. Needs a signal.</p><label class="lb">Cadre PIN<input id="cPin" type="password" inputmode="numeric" autocomplete="off"></label><button id="cGo" class="pri">Continue</button></div>
-  <div id="cntSet" hidden><p class="sub" id="dueT"></p></div>
+  <div id="cntSet" hidden><p class="sub" id="dueT"></p><div id="cwk"></div><p class="cwt" id="cwt"></p></div>
   <p id="cntErr" role="alert"></p></div>
  <div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><div class="flash" id="flash"></div>
   <div class="hint" id="hint" hidden>Point at the barcode</div>
+  <div class="tls"><button id="lite" hidden aria-pressed="false" aria-label="Flashlight"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L5 13.5h6L10 22l9-12.5h-6.5z"/></svg></button><button id="zoom" hidden aria-pressed="false" aria-label="Zoom in">1&times;</button></div>
   <div class="ret" id="ret" hidden><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><svg class="ring" viewBox="0 0 50 50"><circle class="bg" cx="25" cy="25" r="19"/><circle class="fg" cx="25" cy="25" r="19"/></svg><span class="sp"></span><span class="ok"></span></div>
   <div class="pop" id="pop" aria-live="polite"></div>
-  <div class="start" id="start"><button id="go">Start camera</button><p>Point at a label&rsquo;s barcode or QR code and hold steady until the ring fills. To scan the same item again, move off it, then back.</p></div></div>
- <div class="tally" id="tally"><span id="tallyT">No scans yet this session</span><span class="n" id="tallyN">0</span></div>
- <div class="card" id="binEnd" hidden><label class="nxt" id="bXw"><input id="bX" type="checkbox" checked><span>Go to the next bin after each scan</span></label><button id="bDone">Done assigning</button></div>
+  <div class="start" id="start"><div class="stc"><svg id="stC" viewBox="14 14 136 118" aria-hidden="true"><g></g></svg><button id="go">Start camera</button></div><p>Point at a label&rsquo;s barcode or QR code and hold steady until the ring fills. To scan the same item again, move off it, then back.</p></div></div>
+ <div class="tally" id="tally"><svg id="napC" aria-hidden="true"><g></g></svg><span id="tallyW" role="status"></span><span id="tallyT">No scans yet this session</span><span class="n" id="tallyN">0</span></div>
+ <button id="fndOpen" class="fndb">Label won&rsquo;t scan? Find it by name</button>
+ <div class="card" id="binEnd" hidden><label class="nxt" id="bXw"><input id="bX" type="checkbox" checked><span>Go to the next bin after each scan</span></label><label class="nxt" id="bCw"><input id="bC" type="checkbox"><span>Count each one too</span></label><button id="bDone">Done assigning</button></div>
  <div class="card" id="dueCard" hidden><h2 id="dueH"></h2><ul class="dueL" id="dueL"></ul><button id="dueM" hidden></button></div>
  <div class="card" id="cntEnd" hidden><button id="cDone">Done counting</button></div>
  <div class="card" id="last"><div class="res"><span class="tag undo">READY</span><div><b>Waiting for a scan</b><div class="sub">Pick an action and a site, then start the camera.</div></div></div></div>
@@ -127,24 +150,28 @@ h2{font-size:16px;margin:0 0 4px;font-weight:650}
   <div class="dir" id="dir2" hidden>From <b id="d2F"></b> to <b id="d2T"></b><button id="swap2">Swap</button></div>
   <div class="big"><button id="aM" aria-label="Less">&minus;</button><input id="aQ" type="number" min="1" inputmode="numeric" aria-label="How many"><button id="aP" aria-label="More">+</button></div>
   <div class="chips"><button data-q="1">1</button><button data-q="2">2</button><button data-q="5">5</button><button data-q="10">10</button></div>
+  <p id="aSw" class="sw" role="status" hidden></p><p id="aRe" hidden></p>
+  <div id="aOrd" class="ord" hidden><p id="aOrdT"></p><div class="seg" role="group" aria-labelledby="aOrdT"><button data-od="1">New delivery</button><button data-od="0">Putting it back</button></div></div>
   <div id="aChg" aria-live="polite"></div>
   <div class="acts"><button id="aNo">Cancel</button><button class="go" id="aGo">Submit</button></div>
  </div></div>
  <div class="sheet" id="cntS" hidden><div class="sbox" role="dialog" aria-modal="true" aria-labelledby="cName">
   <div class="top"><span class="tag undo" id="cTag">COUNT</span><div><b id="cName"></b><div class="sub" id="cSub"></div></div></div>
   <div id="cAsk"><div class="big"><button id="cM" aria-label="Less">&minus;</button><input id="cQ" type="number" min="0" inputmode="numeric" aria-label="How many you counted" placeholder="?"><button id="cP" aria-label="More">+</button></div>
-   <p class="sub why2" id="cErr" role="alert"></p><div class="acts"><button id="cNo">Cancel</button><button class="go in" id="cOk">Check my count</button></div></div>
+   <div id="cPt" hidden></div><p class="sub why2" id="cErr" role="alert"></p><div class="acts"><button id="cNo">Cancel</button><button class="go in" id="cOk">Check my count</button></div></div>
   <div id="cOff" hidden><div class="chg off"><b id="cOffT"></b><small id="cOffS"></small></div><div class="acts"><button id="cRe">Count again</button><button class="go flag" id="cFix"></button></div></div>
  </div></div>
  <div class="sheet" id="lnk" hidden><div class="sbox" role="dialog" aria-modal="true" aria-labelledby="lName">
   <div class="top"><span class="tag in">LINK</span><div><b id="lName"></b><div class="sub" id="lCode"></div></div></div>
   <label class="lb">Each scan of this barcode counts as</label>
-  <div class="big"><button id="lM" aria-label="Less">&minus;</button><input id="lQ" type="number" min="1" inputmode="numeric" aria-label="Counts as"><button id="lP" aria-label="More">+</button></div>
-  <div class="chips"><button data-l="1">1</button><button data-l="5">5</button><button data-l="10">10</button><button data-l="25">25</button></div>
+  <div class="big"><button id="lM" aria-label="Less">&minus;</button><input id="lQ" type="number" min="1" inputmode="numeric" aria-label="Counts as" placeholder="?"><button id="lP" aria-label="More">+</button></div>
+  <div class="chips c5"><button data-l="1">1</button><button data-l="10">10</button><button data-l="25">25</button><button data-l="50">50</button><button data-l="100">100</button></div>
   <label class="lb" id="lPinW">Course-Ops PIN<input id="lPin" type="password" inputmode="numeric" autocomplete="off"></label>
   <div class="sub" id="lErr"></div>
   <div class="acts"><button id="lNo">Cancel</button><button class="go in" id="lGo">Link</button></div>
  </div></div>
+ <div class="sheet" id="fnd" hidden><div class="sbox fbox" role="dialog" aria-modal="true" aria-labelledby="fH"><div class="fh"><h2 id="fH">Find an item</h2><button id="fNo">Close</button></div>
+  <input id="fQ" type="search" placeholder="Name or barcode number" aria-label="Name or barcode number" autocomplete="off" autocapitalize="off" spellcheck="false"><ul id="fL"></ul><p class="sub" id="fM"></p></div></div>
  <div class="card" id="appBox" hidden><h2>Main inventory</h2>
   <div id="appPin" class="pinr"><p class="sub">Cadre only. Needs a signal.</p><label class="lb">Cadre PIN<input id="aPin" type="password" inputmode="numeric" autocomplete="off"></label><button id="aLog" class="pri">Continue</button></div>
   <div id="appSet" hidden><a id="appLink" class="abtn" target="_blank" rel="noopener">Open the inventory</a><p class="sub">Opens without asking for the PIN again.</p>
@@ -152,7 +179,8 @@ h2{font-size:16px;margin:0 0 4px;font-weight:650}
    <div class="tip" id="tipA"><img src="icon-app.png" alt=""><div><b>Main inventory</b><div class="sub">Opens a page with this icon. Add that page.</div><div class="bt"><a class="abtn sm" id="appAdd" href="app.html" target="_blank" rel="noopener">Open that page</a></div></div></div>
    <div class="tip" id="tip"><img src="icon.png" alt=""><div><b>Live scanner</b><div class="sub" id="tipS"></div><div class="bt"><button id="tipGo" class="pri" hidden>Install</button></div></div></div></div>
   <p id="appErr" role="alert"></p><button id="aDone">Close</button></div>
- <div class="foot">Saves straight to the supply list. With no signal, scans wait on this phone and send by themselves while this page is open.<br><button id="cntOpen" hidden>Cadre: count bins</button> <button id="binOpen" hidden>Course-Ops: assign bins</button> <button id="appOpen">Cadre: main inventory</button></div>
+ <div class="card staff" id="staff"><button id="cntOpen" hidden><span>Count bins<small>Cadre PIN</small></span></button><button id="binOpen" hidden><span>Assign bins<small>Course-Ops PIN</small></span></button><button id="appOpen"><span>Main inventory<small>Cadre PIN</small></span></button></div>
+ <div class="foot">Saves straight to the supply list. With no signal, scans wait on this phone and send by themselves while this page is open.</div>
 </main>
 <script>
 var API='https://script.google.com/macros/s/AKfycbxzhP8JduqimNVnlPnqV-weLe7LqaWPKN5QBCM4ClkRE64ppRIV8j0PiiP3WFi78YN-/exec';
@@ -160,10 +188,10 @@ var $=function(s){return document.querySelector(s)},$$=function(s){return Array.
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var P={};try{P=JSON.parse(localStorage.getItem('ccattLive')||'{}')}catch(e){}
 function save(){try{localStorage.setItem('ccattLive',JSON.stringify(P))}catch(e){}}
-var mode=P.mode||'out',area=P.area||'Ridgeway',from=P.from||'Darrio',items={},busy=false,lastAct=null,lastCode='',lastAt=0,stream=null,timer=null;
-var binOn=false,cntOn=false,appOn=false,cntDays=0,room=null,multi=false;
+var mode=Date.now()-(P.t||0)<36e5&&P.mode||'out',area=P.area||'Ridgeway',from=P.from||'Darrio',items={},busy=false,lastAct=null,lastCode='',lastAt=0,stream=null,timer=null;
+var binOn=false,cntOn=false,appOn=false,nameIn=!P.who,cntDays=0,room=null,multi=false;
 var other=function(a){return a==='Ridgeway'?'Darrio':'Ridgeway'};
-$('#who').value=P.who||'';$('#who').addEventListener('input',function(){P.who=$('#who').value;save()});
+$('#who').value=P.who||'';$('#who').addEventListener('input',function(){P.who=$('#who').value;nameIn=true;save()});
 /* home screen icons: cadre only, shown after the PIN under "Cadre: main inventory" */
 var UA=navigator.userAgent,isAp=/iPhone|iPad|iPod/.test(UA)||(/Mac/.test(UA)&&navigator.maxTouchPoints>1),inst=null;
 var asApp=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
@@ -183,8 +211,16 @@ function appLogin(){var p=($('#aPin').value||'').trim();if(!p){$('#appErr').text
 function getPass(){var p=lPinOk;call({action:'pin',pin:p,pass:true}).then(function(r){if(appOn&&lPinOk===p)setPass(r.pass)}).catch(function(){})}
 $('#appLink').addEventListener('click',function(){if(Date.now()-passAt>54e4)setPass('');setTimeout(function(){appHide()},400)});
 $('#appOpen').onclick=appShow;$('#aDone').onclick=function(){appHide()};$('#aLog').onclick=appLogin;$('#aPin').addEventListener('keydown',function(e){if(e.key==='Enter')appLogin()});
+/* the name box is only there when it is needed. After that the name sits at the top, with Change next to it. */
+function whoUi(){var w=($('#who').value||'').trim(),up=!nameIn&&!!w;$('.nm').hidden=up;$('#hdS').hidden=up;$('#hdW').hidden=!up;$('#hdW').innerHTML='<span>'+esc(w)+'</span><u>Change</u>';$('#hdW').setAttribute('aria-label',w+', change your name')}
+/* the camera gets what is left of the screen, so the message and its Undo are never below the edge */
+function fit(){var c=$('#cam');if(c.offsetParent!==null)document.documentElement.style.setProperty('--ct',Math.round(c.getBoundingClientRect().top+scrollY+$('#tally').offsetHeight+10)+'px')}
+addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe($('.card'));
+function needName(on){$('#whoT').hidden=!on;$('.nm').classList.toggle('need',on)}
+$('#who').addEventListener('input',function(){needName(false);if(/^Add your name/.test(($('#pop b')||{}).textContent||''))popOff()});
+$('#hdW').onclick=function(){nameIn=true;whoUi();scrollTo(0,0);$('#who').focus();$('#who').select()};
 function ui(){$$('.mode button').forEach(function(b){b.classList.toggle('on',b.dataset.m===mode)});$$('.area button').forEach(function(b){b.classList.toggle('on',b.dataset.a===area)});
- $('.mode').hidden=binOn||cntOn;$('#binEnd').hidden=!binOn;$('.nm').hidden=(binOn&&!!opsPin||cntOn&&!!lPinOk)&&!!($('#who').value||'').trim();$('.area').hidden=mode==='xfer'&&!binOn&&!cntOn;$('#dir').hidden=mode!=='xfer'||binOn||cntOn;$('#tally').hidden=cntOn;$('#dF').textContent=from;$('#dT').textContent=other(from);P.mode=mode;P.area=area;P.from=from;save()}
+ $('.mode').hidden=binOn||cntOn;$('#binEnd').hidden=!binOn;whoUi();$('.area').hidden=mode==='xfer'&&!binOn&&!cntOn;$('#dir').hidden=mode!=='xfer'||binOn||cntOn;$('#tally').hidden=cntOn;$('#dF').textContent=from;$('#dT').textContent=other(from);P.mode=mode;P.area=area;P.from=from;P.t=Date.now();save()}
 $$('.mode button').forEach(function(b){b.onclick=function(){mode=b.dataset.m;ui()}});
 $$('.area button').forEach(function(b){b.onclick=function(){area=b.dataset.a;ui();if(cntOn)dueUi()}});
 $('#swap').onclick=function(){from=other(from);ui()};
@@ -195,15 +231,15 @@ function netErr(m){var e=new Error(m);e.net=true;return e}
 /* e.net = no usable reply, so the scan may or may not have been saved; any other error is a clear "no" from the sheet */
 function call(body){var ac=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ac)ac.abort()},40000);
  return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ac?ac.signal:undefined}).then(function(r){if(!r.ok)throw netErr('Google replied '+r.status);return r.json()})
- .then(function(d){clearTimeout(t);return d},function(){clearTimeout(t);throw netErr('No reply from Google')}).then(function(d){if(d&&d.error)throw new Error(d.error);return d})}
+ .then(function(d){clearTimeout(t);return d},function(){clearTimeout(t);throw netErr('No reply from Google')}).then(function(d){if(d&&d.busy){var b=netErr('Many people are saving right now');b.busy=true;throw b}if(d&&d.error)throw new Error(d.error);return d})}
 function sync(t,bad){var e=$('#sync');e.textContent=t;e.className='sync'+(bad?' bad':/wait|Conn/.test(t)?' wait1':'')}
 /* ---------- item list, with a copy kept on the phone ----------
    r0/d0 = numbers from the sheet; r/d = those numbers plus the scans still waiting on this phone */
-var once=false,listAt=0,gen=0;
+var VER=15,once=false,listAt=0,gen=0;
 function setItems(l){items={};ALT={};l.forEach(function(i){if(i.r0==null){i.r0=i.r;i.d0=i.d}items[i.b]=i;var n=normC(i.b);if(!ALT[n])ALT[n]={b:i.b,m:1};(i.x||[]).forEach(function(a){ALT[normC(a[0])]={b:i.b,m:Math.max(1,+a[1]||1)}})});Object.keys(items).forEach(recount)}
 function keepItems(){try{localStorage.setItem('ccattItems',JSON.stringify({at:listAt,once:once,cnt:cntDays,l:Object.keys(items).map(function(k){return items[k]})}))}catch(e){}}
 function hhmm(t){var d=new Date(t),o={hour:'numeric',minute:'2-digit'};if(d.toDateString()!==new Date().toDateString()){o.month='short';o.day='numeric'}return d.toLocaleString([],o)}
-function loadItems(quiet){var g=gen;return call({action:'items'}).then(function(d){once=!!d.once;online=true;room=d.room||null;multi=!!d.multi;cntDays=+d.cnt||0;binReady();if(g!==gen){pill();return}listAt=Date.now();setItems(d.items);keepItems();pill();if(cntOn)dueUi()})
+function loadItems(quiet){var g=gen;return call({action:'items',v:VER}).then(function(d){once=!!d.once;online=true;room=d.room||null;multi=!!d.multi;cntDays=+d.cnt||0;binReady();if(g!==gen){pill();return}listAt=Date.now();setItems(d.items);keepItems();pill();if(cntOn)dueUi()})
  .catch(function(e){online=false;pill();if(quiet)return;if(listAt)show('undo','No signal','Using the item list from '+hhmm(listAt)+(once?'. Keep scanning: scans wait on this phone and send when the signal is back.':'.'));else show('err','Can’t reach the Google Sheet',esc(e.message)+'. Check the signal and reload.')})}
 
 /* ---------- scans waiting to send ----------
@@ -224,6 +260,8 @@ function recount(b){var i=items[b];if(!i)return;i.r=i.r0;i.d=i.d0;var add=functi
 function qText(e){var x=e.k==='undo'?e.a:e,k=e.k==='undo'?x.kind:e.k;return (e.k==='undo'||e.back?'<b>UNDO</b> ':'')+(k==='xfer'?'<b>MOVE '+x.qty+'</b> ':'<b>'+(x.mode==='out'?'OUT −':'IN +')+x.qty+'</b> ')+esc(e.n)+' · '+esc(k==='xfer'?x.from+' → '+x.to:x.area)}
 function pill(){var q=qGet(),w=q.filter(function(e){return!e.err}).length,b=q.length-w,off=!online||navigator.onLine===false;
  sync(b?b+' need'+(b===1?'s':'')+' a look':w?(off?'Offline · ':'')+w+' waiting':off?'Offline':'Synced',off||b>0);
+ if(!q.length&&napS==='nap'||!q.length&&napS==='up'){if(napN){napCat('done');napSay(napN+(napN===1?' scan':' scans')+' sent');clearTimeout(napT);napT=setTimeout(napEnd,4600)}else napEnd()}
+ else if(!w){if(napS!=='done')napEnd()}else if(off&&!(q.length===1&&waiters[q[0].id])){if(napS==='done')napEnd();napCat('nap');napSay(w+(w===1?' scan':' scans')+' safe on phone')}else if(napS==='nap'||napS==='up'){napCat('up');napSay('Sending '+w+'…')}
  $('#waitCard').hidden=!q.length||(q.length===1&&!!waiters[q[0].id]);if(!q.length)return;
  $('#waitT').textContent=w?w+' waiting to send':'Not saved';$('#sendNow').hidden=!w;$('#sendNow').disabled=pumping;
  $('#waitS').textContent=w?'Kept on this phone. Leave this page open, or open it again later, and they send on their own.':'The sheet did not accept these.';
@@ -232,7 +270,7 @@ $('#waitL').addEventListener('click',function(ev){var t=ev.target,id=t.dataset.a
  if(t.dataset.drop){if(!confirm('Remove this without saving it to the sheet?'))return;qDel(id)}else qSet(id,function(x){delete x.err;x.tries=0});
  recount(e.b);pill();pump()});
 $('#sendNow').onclick=function(){pump()};
-function body(e){var o={id:e.id,by:e.by,at:e.at};if(e.k==='undo'){o.action='undo';o.a=e.a}else if(e.k==='xfer'){o.action='transfer';o.list=[{barcode:e.b,qty:e.qty}];o.from=e.from;o.to=e.to}else{o.action='scan';o.barcode=e.b;o.mode=e.mode;o.area=e.area;o.qty=e.qty}return o}
+function body(e){var o={id:e.id,by:e.by,at:e.at,wait:Math.max(0,Date.now()-e.at)};if(e.k==='undo'){o.action='undo';o.a=e.a;if(e.a.t)o.a=Object.assign({},e.a,{ago:Math.max(1,Date.now()-e.a.t)})}else if(e.k==='xfer'){o.action='transfer';o.list=[{barcode:e.b,qty:e.qty}];o.from=e.from;o.to=e.to}else{o.action='scan';o.barcode=e.b;o.mode=e.mode;o.area=e.area;o.qty=e.qty;if(e.order)o.order=true}return o}
 function settle(e,err,r){var w=waiters[e.id];if(!w)return false;delete waiters[e.id];w(err,r);return true}
 function noSignal(err){online=false;backlog=true;Object.keys(waiters).forEach(function(id){settle({id:id},err)});pill()}
 /* sends the oldest waiting scan, then the next, one at a time so they reach the sheet in order */
@@ -244,26 +282,35 @@ function pump(){if(pumping)return;clearTimeout(retryT);var e=qGet().filter(funct
  call(body(e)).then(function(r){pumping=false;gen++;online=true;retryN=0;var x=e.k==='xfer'?r[0]:r;if(x.unknown){refused(e,new Error('Not in the inventory list'));return}saved(e,x)},
   function(err){pumping=false;
    if(!err.net){online=true;refused(e,err);return}
+   if(err.busy&&once){online=true;pill();clearTimeout(retryT);retryT=setTimeout(pump,2000+Math.random()*3000);return}   /* nothing was saved: try again shortly */
    if(!once){qDel(e.id);recount(e.b)}   /* sheet code from before scan IDs: never resend on our own */
    noSignal(err);
    if(once){retryN++;retryT=setTimeout(pump,Math.min(60000,5000*Math.pow(2,retryN-1)))}})}
 function refused(e,err,final){var n=(e.tries||0)+1,now=qFind(e.id);
+ if(e.k==='undo'&&/already right/.test(err.message)&&!waiters[e.id]){qDel(e.id);recount(e.b);hist(esc(e.n)+': counted since, so the number was already right.');pill();pump();return}
  if(waiters[e.id]||(now&&now.back)){qDel(e.id);recount(e.b);settle(e,err)}
  else if(!final&&n<3&&err.message!=='Not in the inventory list'){qSet(e.id,function(x){x.tries=n});pill();clearTimeout(retryT);retryT=setTimeout(pump,5000*n);return}
  else{qSet(e.id,function(x){x.err=err.message});recount(e.b);beep(false);show('err','Not saved: '+esc(e.n),esc(err.message)+'. See the list below.')}
  pill();pump()}
-function saved(e,x){var now=qFind(e.id)||e,n=e.k==='xfer'?x.moved:e.k==='undo'?x.qty:Math.abs(x.after-x.before);
- var act=e.k==='undo'||!(n>0)?null:e.k==='xfer'?{kind:'xfer',barcode:x.item.barcode,from:e.from,to:e.to,qty:n}:{kind:'scan',barcode:x.item.barcode,area:e.area,mode:e.mode,qty:n};
+function saved(e,x){if(napS&&napS!=='done')napN++;var now=qFind(e.id)||e,n=e.k==='xfer'?x.moved:e.k==='undo'?x.qty:Math.abs(x.after-x.before);
+ var act=e.k==='undo'||!(n>0)||x.early?null:e.k==='xfer'?{kind:'xfer',t:e.at,barcode:x.item.barcode,from:e.from,to:e.to,qty:n}:{kind:'scan',t:e.at,barcode:x.item.barcode,area:e.area,mode:e.mode,short:!!x.short,qty:n,ord:x.ord?x.ord.id:undefined};
  if(now.back&&act)qPut(qGet().map(function(y){return y.id===e.id?{id:e.id+'-u',k:'undo',b:act.barcode,n:e.n,a:act,by:e.by,at:Date.now()}:y}));else qDel(e.id);
- upd(x.item);if(lastAct&&lastAct.q===e.id)lastAct=act;
+ upd(x.item);if(lastAct&&lastAct.q===e.id)lastAct=act;if(sess[e.id])keepAct(e,act);
  if(!settle(e,null,x)&&e.k!=='undo'&&n<e.qty)hist('<b>CHECK</b>&nbsp;'+esc(e.n)+': only '+n+' of '+e.qty+(e.k==='xfer'?' could be moved':' were there')+'. Cadre will count the bin.');
+ if(x.early&&!waiters[e.id])hist(esc(e.n)+': counted since, so the number stayed.');
  keepItems();pill();
  if(qGet().some(function(y){return!y.err}))pump();else if(backlog||Date.now()-listAt>300000){backlog=false;loadItems(true)}}
 /* adds a scan and reports back: done(null, reply) = in the sheet; done(err) = refused, or kept on the phone when err.net */
-function send(e,done){if(!qPut(qGet().concat(e))){done(new Error('This phone could not store the scan. Close other tabs or turn off private browsing'));return}
+function send(e,done){P.t=Date.now();save();if(!qPut(qGet().concat(e))){done(new Error('This phone could not store the scan. Close other tabs or turn off private browsing'));return}
  recount(e.b);var ended=false,fin=function(err,r){if(ended)return;ended=true;clearTimeout(t);done(err,r)};
  var t=setTimeout(function(){if(once&&waiters[e.id]){backlog=true;settle(e,netErr('Slow signal'));pill()}},online?8000:2500);
  waiters[e.id]=fin;pump()}
+var gaveAt=0;
+function handOff(){if(!once||navigator.onLine===false||Date.now()-gaveAt<3000)return;var l=qGet().filter(function(e){return!e.err&&!e.back}).slice(0,40),t='';
+ while(l.length&&(t=JSON.stringify({action:'many',list:l.map(body)})).length>60000)l.pop();if(!l.length)return;gaveAt=Date.now();
+ l.forEach(function(e){qSet(e.id,function(x){x.sent=1})});   /* they stay here until the sheet answers. The ID keeps a second send from counting */
+ try{fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:t,keepalive:true}).catch(function(){})}catch(e){try{navigator.sendBeacon(API,t)}catch(x){}}}
+window.addEventListener('pagehide',handOff);
 window.addEventListener('online',function(){online=true;if(qGet().length)pump();else loadItems()});
 window.addEventListener('offline',function(){online=false;pill()});
 window.addEventListener('storage',function(ev){if(ev.key===QK){Object.keys(items).forEach(recount);pill()}});
@@ -325,7 +372,7 @@ const Cat = (() => {
       if (f < 1) mark += `<circle cx="${SX}" cy="${SY}" r="${n(18 + 20 * out(f))}" fill="none" stroke="${c}" stroke-width="${n(3 * (1 - f))}" opacity="${n(.55 * (1 - f))}"/>` + [.2, .95, 1.7, 2.6, 3.5, 4.2, 5, 5.8].map((g, i) => `<circle cx="${n(SX + Math.cos(g) * (17 + (15 + i % 3 * 4) * out(f)))}" cy="${n(SY + Math.sin(g) * (15 + (11 + i % 2 * 4) * out(f)) + 5 * f * f)}" r="${n((2.6 - i % 3 * .6) * (1 - f * f))}" fill="${c}"/>`).join('');
       mark += `<g transform="translate(${SX} ${SY}) rotate(-10) scale(${n(z)})">${bad ? BAD : PAW.replace('OFF', n(1 - key(h, [.2, 0], [.42, 1, out])))}</g>`; }
     const hid = y > 1, brow = sad ? `<path d="M-15 -7.5L-6.5 -10.5M15 -7.5L6.5 -10.5" stroke="#a9adb3" stroke-width="1.9" stroke-linecap="round" opacity="${n(sad)}"/>` : '';
-    return { html: `${mark}<g ${hid ? 'clip-path="url(#catEdge)"' : ''}>${hid ? '' : `<ellipse cx="80" cy="${EDGE + .5}" rx="${n(39 - sq * 20)}" ry="2.6" fill="#000" opacity=".16"/>`}${fig(1)}${limb(1)}${fig(0)}<g ${bt} fill="none" stroke="#3b3b41" stroke-width="1.7" stroke-linecap="round"><path d="M-27 -7C-31 -25 -12 -31 -6 -12M7 -20V-3"/></g><g ${head}>${EL.inner}${ER.inner}<path d="M-19 -9Q-12 -17 0 -17.5" fill="none" stroke="#3b3b41" stroke-width="1.8" stroke-linecap="round"/>${eye(-10.5, -1)}${eye(10.5, 1)}${brow}<path d="M-2.6 7.5H2.6L0 10.5Z" fill="#e4484c" stroke="#e4484c" stroke-width="1" stroke-linejoin="round"/><g fill="none" stroke="#8b8d93" stroke-width="1.2" stroke-linecap="round">${mouth}<path d="M-16 8L-30 5.5M-16 11L-29 13M16 8L30 5.5M16 11L29 13"/></g></g>${up > .3 ? `<circle cx="${n(px)}" cy="${n(py)}" r="12.2" fill="${RIM}"/>` : ''}${limb(0)}</g>`, dip: ring(t, SIT - .02, 5, 21, 8) + ring(t, HIT, 7, 25, 8) };
+    return { mark, html: `${mark}<g ${hid ? 'clip-path="url(#catEdge)"' : ''}>${hid ? '' : `<ellipse cx="80" cy="${EDGE + .5}" rx="${n(39 - sq * 20)}" ry="2.6" fill="#000" opacity=".16"/>`}${fig(1)}${limb(1)}${fig(0)}<g ${bt} fill="none" stroke="#3b3b41" stroke-width="1.7" stroke-linecap="round"><path d="M-27 -7C-31 -25 -12 -31 -6 -12M7 -20V-3"/></g><g ${head}>${EL.inner}${ER.inner}<path d="M-19 -9Q-12 -17 0 -17.5" fill="none" stroke="#3b3b41" stroke-width="1.8" stroke-linecap="round"/>${eye(-10.5, -1)}${eye(10.5, 1)}${brow}<path d="M-2.6 7.5H2.6L0 10.5Z" fill="#e4484c" stroke="#e4484c" stroke-width="1" stroke-linejoin="round"/><g fill="none" stroke="#8b8d93" stroke-width="1.2" stroke-linecap="round">${mouth}<path d="M-16 8L-30 5.5M-16 11L-29 13M16 8L30 5.5M16 11L29 13"/></g></g>${up > .3 ? `<circle cx="${n(px)}" cy="${n(py)}" r="12.2" fill="${RIM}"/>` : ''}${limb(0)}</g>`, dip: ring(t, SIT - .02, 5, 21, 8) + ring(t, HIT, 7, 25, 8) };
   };
 
   let raf = 0, svg = null, seated = false, last = -1;
@@ -348,6 +395,55 @@ const Cat = (() => {
   const stop = () => { cancelAnimationFrame(raf); seated = false; svg?.remove(); };
   return { play, leave, stop, draw };
 })();
+/* The same cat in two more poses: curled up asleep, and walking. Shared by the app and the scanner */
+const Puss = (() => {
+  const n = (x) => Math.round(x * 100) / 100, INK = '#1d1d20', FAR = '#2b2b30', RIM = '#fff', LINE = '#3b3b41';
+  const skull = '<path d="M-25.5 1C-26 -13 -14 -21 0 -21C14 -21 26 -13 25.5 1C25 14 13 19.5 0 19.5C-13 19.5 -25 14 -25.5 1Z"/>', ears = '<path d="M-23 -4Q-25 -24 -21.5 -33Q-20.5 -36 -17.5 -33.5L-3 -17Z"/><path d="M23 -4Q25 -24 21.5 -33Q20.5 -36 17.5 -33.5L3 -17Z"/>';
+  const face = (shut, look) => '<path d="M-19.5 -14Q-20.5 -23 -19 -28L-10 -17.5Z M19.5 -14Q20.5 -23 19 -28L10 -17.5Z" fill="#e4484c" opacity=".8"/>' + (shut ? '<path d="M-16 0Q-10.5 5.5 -5 0M5 0Q10.5 5.5 16 0" fill="none" stroke="#ffdf06" stroke-width="2.6" stroke-linecap="round"/>' : [-10.5, 10.5].map((x) => `<ellipse cx="${x}" cy="0" rx="5.9" ry="6.7" fill="#ffdf06"/><ellipse cx="${x + look}" cy=".4" rx="2.5" ry="4.7" fill="#0b0b0c"/><circle cx="${x + look - 1.3}" cy="-1.6" r="1.25" fill="#fff"/>`).join('')) +
+    '<path d="M-2.6 7.5H2.6L0 10.5Z" fill="#e4484c" stroke="#e4484c" stroke-linejoin="round"/><path d="M0 10.5Q-3.5 15 -7 12.5M0 10.5Q3.5 15 7 12.5M-16 8L-30 5.5M-16 11L-29 13M16 8L30 5.5M16 11L29 13" fill="none" stroke="#8b8d93" stroke-width="1.2" stroke-linecap="round"/>';
+  const both = (f) => `<g stroke-linejoin="round" stroke-linecap="round">${f(1)}${f(0)}</g>`, paint = (rim, extra = 0) => rim ? `fill="${RIM}" stroke="${RIM}" stroke-width="${3.6 + extra}"` : `fill="${INK}"${extra ? ` stroke="${INK}" stroke-width="${extra}"` : ''}`;
+  /* asleep. t in seconds */
+  const nap = (t) => {
+    const b = Math.sin(t * 1.7), up = 1 + b * .022, hd = `transform="translate(57 ${n(103 - b * .8)}) rotate(-9)"`, body = `<path transform="translate(92 128) scale(1 ${n(up)})" d="M-50 -5C-52 -34 -28 -51 2 -51C34 -51 51 -32 49 -8Q48 0 38 0H-40Q-49 0 -50 -5Z"/>`;
+    const flick = Math.sin(t * .9) > .93 ? Math.sin(t * 14) * 2.5 : 0, tail = `M138 112C142 125 122 126 104 123C96 121.500 90 ${n(120 - flick)} 87 ${n(117 - flick * 1.6)}`;
+    const z = [0, 1, 2].map((i) => { const p = (t * .33 + i / 3) % 1, s = 5 + p * 5; return `<path d="M${n(28 - p * 13 + Math.sin(p * 6) * 3)} ${n(74 - p * 44)}h${n(s)}l${n(-s)} ${n(s)}h${n(s)}" fill="none" stroke="#6b6d74" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" opacity="${n(Math.sin(Math.PI * p) * .9)}"/>`; }).join('');
+    return '<ellipse cx="88" cy="128.500" rx="56" ry="2.8" opacity=".14"/>' + both((r) => `<g ${paint(r)}>${body}</g>`) + `<path d="M122 90C116 82 104 81 97 87" fill="none" stroke="${LINE}" stroke-width="1.8" stroke-linecap="round"/><path d="${tail}" fill="none" stroke="${RIM}" stroke-width="16" stroke-linecap="round"/><path d="${tail}" fill="none" stroke="${INK}" stroke-width="12.500" stroke-linecap="round"/>` + both((r) => `<g ${hd}><g ${paint(r)}>${ears}${skull}</g></g>`) + `<g ${hd}>${face(true, 0)}</g>` + z;
+  };
+  /* walking to the right. p is how far through the steps it is, 1 = one full stride */
+  const walk = (p) => {
+    const a = p * Math.PI * 2, bob = Math.sin(a * 2) * 1.5, leg = (x, o) => { const s = Math.sin(a + o), lift = Math.max(0, Math.cos(a + o)) * 8, fx = x + s * 14, fy = 122 - lift; return `M${x} ${n(96 + bob)}Q${n(x + s * 4 - (x > 80 ? -3 : 3) + lift * .5)} ${n(110 + bob - lift * .4)} ${n(fx)} ${n(fy)}h4`; };
+    const far = [leg(58, Math.PI), leg(107, 0)], near = [leg(48, 0), leg(98, Math.PI)], sw = Math.sin(a) * 6, tail = `M44 ${n(84 + bob)}C24 ${n(80 + bob)} 26 ${n(56 + bob)} ${n(18 + sw * .6)} ${n(46 + bob)}Q${n(13 + sw)} ${n(38 + bob)} ${n(19 + sw * 1.5)} ${n(33 + bob)}`, body = `<path transform="translate(0 ${n(bob)})" d="M36 88C35 74 47 69 62 70C78 72 92 69 106 66C122 64 125 84 115 97C106 108 92 104 78 104C62 105 38 109 36 88Z"/>`;
+    const st = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`, hd = `transform="translate(119 ${n(62 + Math.sin(a * 2 + .7) * 1.6)}) rotate(${n(Math.sin(a) * 2 + 2)})"`;
+    return `<g stroke-linecap="round" stroke-linejoin="round"><ellipse cx="80" cy="128.500" rx="46" ry="2.4" opacity=".12"/>${[...far, ...near].map((d) => st(d, RIM, 15.5)).join('')}${st(tail, RIM, 14)}<g ${paint(1)}>${body}</g>${far.map((d) => st(d, FAR, 11.5)).join('')}${st(tail, INK, 10.4)}<g ${paint(0)}>${body}</g>${near.map((d) => st(d, INK, 12)).join('')}<g ${hd}><g ${paint(1)}>${ears}${skull}</g><g ${paint(0)}>${ears}${skull}</g>${face(false, 1.8)}</g></g>`;
+  };
+  const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* runs fn(seconds) on a group until it returns false, leaves the page or is hidden. About 30 pictures a second */
+  const run = (g, fn) => { const k = g.k = (g.k || 0) + 1; if (still()) { g.innerHTML = fn(null) || g.innerHTML; return; } const t0 = performance.now(); let last = -99; const loop = (now) => { if (g.k !== k || !g.isConnected) return; if (now - last > 30) { last = now; const h = document.hidden || !g.ownerSVGElement.getClientRects().length ? '' : fn(Math.max(0, now - t0) / 1000); if (h === false) return; if (h) g.innerHTML = h; } requestAnimationFrame(loop); }; loop(t0); };
+  const halt = (g) => { g.k = (g.k || 0) + 1; };
+  /* the seated cat from the stamp, without its stamp. The clip gets its own name so two cats on a page can't share one */
+  const sit = (t, live, bye) => { const d = Cat.draw(t, false, 0, live, bye); return '<clipPath id="pussEdge"><rect width="170" height="128"/></clipPath>' + d.html.slice(d.mark.length).replace('#catEdge', '#pussEdge'); };
+  /* walks to how far the count is, then sits down. e = .cwk, key = the site, so changing site doesn't make it run back */
+  const spot = {};
+  const strip = (cls) => `<div class="cwk ${cls || ''}" aria-hidden="true"><i><b></b></i><svg viewBox="2 14 154 118"><g></g></svg></div>`;
+  const trip = (e, key, f) => {
+    const g = e.querySelector('g'), v = e.querySelector('svg'), b = e.querySelector('b'), w = Math.max(60, e.clientWidth - v.clientWidth), s0 = spot[key], now = performance.now();
+    const put = (x, h, back) => { v.style.left = n(x * w / Math.max(1, e.clientWidth) * 100) + '%'; b.style.width = `calc(${n(x * w / Math.max(1, e.clientWidth) * 100)}% + ${f > 0 ? v.clientWidth / 2 : 0}px)`; if (f >= 1 && x >= 1) b.style.width = '100%'; v.style.transform = back ? 'scaleX(-1)' : ''; if (h) g.innerHTML = h; }, rest = () => put(f, sit(f >= 1 ? 2.3 : 2.9, 0));
+    if (!s0 || still()) { spot[key] = { from: f, to: f, t: 0, ms: 0 }; halt(g); return rest(); }
+    const at = (t) => { const s = spot[key], q = s.ms ? Math.min(1, Math.max(0, (t - s.t) / s.ms)) : 1; return [s.from + (s.to - s.from) * q, q]; };
+    if (Math.abs(s0.to - f) > 1e-6) { const x = at(now)[0]; spot[key] = { from: x, to: f, t: now, ms: Math.min(2600, Math.max(700, Math.abs(f - x) * w / 75 * 1000)) }; } else if (at(now)[1] >= 1) { halt(g); return rest(); } else if (g.trip === key && g.firstChild) return;
+    g.trip = key; run(g, () => { const [x, q] = at(performance.now()); if (q >= 1) { g.trip = ''; rest(); return false; } put(x, '', spot[key].to < spot[key].from); return walk(Math.abs(x - spot[key].from) * w / 58); });
+  };
+  return { nap, walk, sit, run, halt, still, strip, trip };
+})();
+/* on the start button until the camera is on */
+function catStart(){var g=$('#stC g');$('#stC').style.visibility='';Puss.run(g,function(t){return $('#start').hidden?false:Puss.sit(2.9,t||0)})}
+function catHop(){var g=$('#stC g');if(Puss.still()){$('#stC').style.visibility='hidden';return}Puss.run(g,function(t){if(t<.34)return Puss.sit(2.9,0,t);$('#stC').style.visibility='hidden';return false})}
+/* next to the waiting scans: asleep with no signal, up while they send, and a stamp when the last one is in the sheet */
+var napS='',napN=0,napT=0;
+function napCat(s){if(napS===s)return;var was=napS;napS=s;var v=$('#napC'),g=v.querySelector('g');v.classList.toggle('stp',s==='done');v.setAttribute('viewBox',s==='done'?'14 0 136 200':s==='nap'?'8 24 142 108':'14 12 142 120');if(!s){Puss.halt(g);g.innerHTML='';return}
+ Puss.run(g,s==='nap'?function(t){return Puss.nap(t||1)}:s==='done'?function(t){return Cat.draw(t==null?2.3:Math.min(2.9,.5+t*1.05),false,0,t||0).html.replace('#catEdge','#pussEdge').replace(/^/,'<clipPath id="pussEdge"><rect width="170" height="128"/></clipPath>')}:function(t){return Puss.sit(2.9,t||0)})}
+function napEnd(){clearTimeout(napT);napN=0;napCat('');napSay('')}
+function napSay(x){if($('#tallyW').textContent!==x)$('#tallyW').textContent=x;$('#tally').classList.toggle('zz',!!x)}
 var popT=0,TL={n:0,in:0,out:0,xfer:0};
 /* the result card. Over the camera while it is on, otherwise at the bottom of the screen. The cat stamps it. */
 function popOff(){clearTimeout(popT);var p=$('#pop');if(!p.classList.contains('on'))return;Cat.leave(function(){p.classList.remove('on')})}
@@ -356,8 +452,8 @@ function pop(kind,title,sub,undo){var p=$('#pop'),cat=kind!=='undo';if(!stream&&
  p.innerHTML='<span class="kd">'+{in:binOn||cntOn?'Saved':'Put in',out:'Taken out',xfer:'Moved',err:'Check this',undo:'Done'}[kind]+'</span><b>'+title+'</b><div class="sub">'+sub+'</div>'+(undo?'<button class="ul undoB">Undo</button>':'');
  p.querySelectorAll('.undoB').forEach(function(b){b.onclick=doUndo});p.classList.add('on');if(cat)Cat.play(p,kind==='err');else Cat.stop();
  clearTimeout(popT);popT=setTimeout(popOff,p.querySelector('.anyB')?12000:kind==='err'?7000:5500);p.querySelectorAll('.anyB').forEach(function(b){b.onclick=function(){anyGo()}})}
-function tally(kind,n){TL.n++;if(kind in TL)TL[kind]+=n;$('#tallyN').textContent=TL.n;
- $('#tallyT').innerHTML='This session: '+[TL.in?'<b>+'+TL.in+'</b> in':'',TL.out?'<b>&minus;'+TL.out+'</b> out':'',TL.xfer?'<b>'+TL.xfer+'</b> moved':''].filter(Boolean).join(' &middot; ')}
+function tally(kind,n){TL.n=Math.max(0,TL.n+(n<0?-1:1));if(kind in TL)TL[kind]=Math.max(0,TL[kind]+n);$('#tallyN').textContent=TL.n;
+ $('#tallyT').innerHTML='This session: '+[TL.in?'<b>+'+TL.in+'</b> in':'',TL.out?'<b>&minus;'+TL.out+'</b> out':'',TL.xfer?'<b>'+TL.xfer+'</b> moved':''].filter(Boolean).join(' &middot; ');if(!TL.n)$('#tallyT').textContent='Nothing logged this session'}
 var RD={l:14,t:34,w:72,h:26};
 function retAt(b){var r=$('#ret'),h=$('#hint');if(!b)b=RD;r.style.left=b.l+'%';r.style.top=b.t+'%';r.style.width=b.w+'%';r.style.height=b.h+'%';h.style.top='calc('+b.t+'% - 30px)'}
 function retReset(){var r=$('#ret');r.className='ret';retAt(null);$('#hint').textContent='Point at the barcode';$('#hint').style.opacity=1}
@@ -371,46 +467,85 @@ function toBox(pts){var v=$('#vid'),W=v.clientWidth,H=v.clientHeight,w=v.videoWi
  return{l:x0/W*100,t:y0/H*100,w:(x1-x0)/W*100,h:(y1-y0)/H*100}}
 function show(kind,title,sub,undo){if(sub!=='saving…')pop(kind,title,sub,undo);$('#last').innerHTML='<div class="res"><span class="tag '+kind+'">'+{in:binOn?'BIN':cntOn?'COUNT':'IN',out:'OUT',xfer:'MOVE',err:'CHECK',undo:binOn?'DONE':'UNDONE'}[kind]+'</span><div><b>'+title+'</b><div class="sub">'+sub+'</div>'+(undo?'<button class="undo" id="undoBtn">Undo</button>':'')+'</div></div>';
  if(undo)$('#undoBtn').onclick=doUndo}
-function sites(i){return ['Ridgeway','Darrio'].map(function(a){var q=a==='Ridgeway'?i.r:i.d,p=a==='Ridgeway'?i.pr:i.pd;return esc(a)+' '+q+(p?' of '+p:'')+(p&&q<p?' <span class="low">(low)</span>':'')}).join(' · ')}
-function upd(it){var i=items[it.barcode]||{b:it.barcode};i.n=it.common||it.name;if('rwMore' in it){i.sr=binName({shelf:it.rwShelf,bin:it.rwBin,more:it.rwMore});i.sd=binName({shelf:it.dShelf,bin:it.dBin,more:it.dMore})}i.r0=it.qty.Ridgeway;i.d0=it.qty.Darrio;i.pr=it.par.Ridgeway;i.pd=it.par.Darrio;if(it.counted){i.cr=it.counted.Ridgeway;i.cd=it.counted.Darrio;i.fr=it.check.Ridgeway;i.fd=it.check.Darrio}items[it.barcode]=i;recount(it.barcode);return i}
-function hist(t){$('#histCard').hidden=false;var li=document.createElement('li');li.innerHTML='<div>'+t+'</div><span>'+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</span>';$('#hist').insertBefore(li,$('#hist').firstChild);while($('#hist').children.length>30)$('#hist').lastChild.remove()}
+function byU(i){return i.u?'<b class="byu">Count by the '+esc(i.u)+'</b>':''}
+function sites(i,at,was){return (at?'':byU(i))+['Ridgeway','Darrio'].map(function(a){var q=a==='Ridgeway'?i.r:i.d,p=a==='Ridgeway'?i.pr:i.pd;return '<span class="si">'+esc(a)+' '+(a===at&&was!=null&&was!==q?'<span class="cg">'+was+' &rarr; '+q+'</span>':q)+(p?' of '+p:'')+(p&&q<p?' <span class="low">(low)</span>':'')+'</span>'}).join(' ')}
+function upd(it){var i=items[it.barcode]||{b:it.barcode};i.n=it.common||it.name;if('per' in it)i.u=it.per;if('coming' in it)i.o=it.coming;if('rwMore' in it){i.sr=binName({shelf:it.rwShelf,bin:it.rwBin,more:it.rwMore});i.sd=binName({shelf:it.dShelf,bin:it.dBin,more:it.dMore})}i.r0=it.qty.Ridgeway;i.d0=it.qty.Darrio;i.pr=it.par.Ridgeway;i.pd=it.par.Darrio;if(it.counted){i.cr=it.counted.Ridgeway;i.cd=it.counted.Darrio;i.fr=it.check.Ridgeway;i.fd=it.check.Darrio}items[it.barcode]=i;recount(it.barcode);return i}
+/* what this phone did since the page opened, so any of it can be undone, not only the last scan */
+var sess={};
+function keepAct(e,a){if(!a){sessOff(e.id);return}sess[e.id]={a:a,b:e.b,n:e.n,m:e.k==='xfer'?'xfer':e.mode,at:e.k==='xfer'?e.from:e.area,q:e.k==='xfer'&&a.qty||e.qty,t:e.at}}
+function sessLi(id){return $$('#hist li').filter(function(l){return l.dataset.id===id})[0]}
+function sessOff(id){delete sess[id];var l=sessLi(id),b=l&&l.querySelector('button');if(b)b.remove()}
+function sessOf(a){return Object.keys(sess).filter(function(k){return sess[k].a===a})[0]}
+function undoOne(id){var x=sess[id];if(!x||busy)return;if(!confirm('Undo this? '+(x.m==='in'?'Put in ':x.m==='out'?'Took out ':'Moved ')+x.q+' × '+x.n+(x.m==='xfer'?' from ':' at ')+x.at))return;if(sess[id]===x){lastAct=x.a;doUndo()}}
+function again(){var r=$('#aRe'),l=Object.keys(sess).map(function(k){return sess[k]}).filter(function(x){return x.b===pending&&x.m===mode&&x.at===(mode==='xfer'?from:area)&&Date.now()-x.t<9e5}),q=l.reduce(function(n,x){return n+x.q},0);r.hidden=!q;if(q){var m=Math.round((Date.now()-l[l.length-1].t)/6e4);r.innerHTML='You already '+(mode==='out'?'took out':mode==='in'?'put in':'moved')+' <b>'+q+'</b> of these '+(m<1?'just now':m+' min ago')+'. Only submit if this is more.'}}
+function hist(t,id){$('#histCard').hidden=false;var li=document.createElement('li');if(id&&sess[id]){li.dataset.id=id;li.innerHTML='<div>'+t+'</div><div class="hr"><span>'+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</span><button>Undo</button></div>';li.querySelector('button').onclick=function(){undoOne(id)}}else li.innerHTML='<div>'+t+'</div><span>'+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</span>';$('#hist').insertBefore(li,$('#hist').firstChild);while($('#hist').children.length>30)$('#hist').lastChild.remove()}
 var ALT={},curMult=1,linkCode=null,linkTo=null,lPinOk='',opsPin='',opsAt=0;   /* lPinOk: cadre. opsPin: Course-Ops, for linking barcodes and assigning bins, kept 15 minutes */
-function normC(v){var x=String(v==null?'':v).trim().replace(/^\][A-Za-z]\d/,'').replace(/\u001d/g,''),g=/^01(\d{14})/.exec(x);if(g)x=g[1];if(/^\d{12,14}$/.test(x))x=('00'+x).slice(-14);return x.toUpperCase()}
+/* HIBC barcodes (start with +): the product part only, not the lot, date or check character */
+function hibc(v) {
+  var k = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%', u = v.toUpperCase(), m = /^(\+[A-Z][A-Z0-9]{5,22})[/]/.exec(u);
+  if (m) return m[1];
+  var n = 0;
+  for (var i = 0; i < u.length - 1; i++) n += k.indexOf(u[i]);
+  return /^\+[A-Z][A-Z0-9]{5,22}[A-Z0-9. $/+%-]$/.test(u) && k[n % 43] === u.slice(-1) ? u.slice(0, -1) : u;
+}
+/* only a lot and date in it: every shipment has a different one */
+function lotOnly(v) {
+  var s = String(v == null ? '' : v).trim().replace(/^\][A-Za-z]\d/, '').replace(/\u001d/g, '');
+  return /^\+(\$|\d{5})/.test(s) || (/^1[157]\d\d(0[1-9]|1[0-2])[0-3]\d(10|21|30|1[157]).+/.test(s) && !/^\d{12,14}$/.test(s));
+}
+function normC(v){var x=String(v==null?'':v).trim().replace(/^\][A-Za-z]\d/,'').replace(/\u001d/g,''),g=/^01(\d{14})/.exec(x);if(g)x=g[1];if(x.charAt(0)==='+')return hibc(x);if(/^\d{12,14}$/.test(x))x=('00'+x).slice(-14);return x.toUpperCase()}
 function look(code){if(items[code])return{b:code,m:1};return ALT[normC(code)]||null}
 function linkStart(code){linkCode=code;lastCode='';show('in','Link '+esc(code),'Now scan the item&rsquo;s label on the bin or in the binder.<br><button class="lnkX">Cancel</button>');$$('.lnkX').forEach(function(b){b.onclick=function(){linkCode=null;show('undo','Link canceled','Nothing changed.')}})}
 function linkTarget(code){var L=look(code);if(!L){beep(false);retDone(false);show('err','That isn&rsquo;t an item label','Scan the label of the item to link '+esc(linkCode)+' to.<br><button class="lnkX">Cancel</button>');$$('.lnkX').forEach(function(b){b.onclick=function(){linkCode=null;show('undo','Link canceled','Nothing changed.')}});return}
- linkTo=L.b;busy=true;beep(true);$('#lName').textContent=items[L.b]?items[L.b].n:L.b;$('#lCode').textContent='New barcode: '+linkCode;$('#lQ').value=1;$('#lPin').value='';$('#lErr').textContent='';if(Date.now()-opsAt>9e5)opsPin='';$('#lPinW').hidden=!!opsPin;$('#lnk').hidden=false}
+ linkTo=L.b;busy=true;beep(true);$('#lName').textContent=items[L.b]?items[L.b].n:L.b;$('#lCode').textContent='New barcode: '+linkCode;$('#lQ').value='';$('#lPin').value='';$('#lErr').textContent='';if(Date.now()-opsAt>9e5)opsPin='';$('#lPinW').hidden=!!opsPin;$('#lnk').hidden=false}
 function linkClose(){$('#lnk').hidden=true;busy=false;linkCode=null;linkTo=null;retReset();lastCode=''}
 function codeFrom(raw){raw=String(raw||'').trim();var m=/[?&]i=([^&#\s]+)/.exec(raw);if(m&&/^https?:/i.test(raw)){try{return decodeURIComponent(m[1]).trim()}catch(e){return m[1]}}return raw}
+/* 'Ridgeway' or 'Darrio' when the code is an item label's QR code, blank for a plain barcode */
+function siteOf(raw){var m=/^https?:.*[?&]i=.*[?&]l=([rd])/i.exec(String(raw||''));return m?/r/i.test(m[1])?'Ridgeway':'Darrio':''}
 function flash(){var f=$('#flash');f.classList.add('on');setTimeout(function(){f.classList.remove('on')},60);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+/* More than one item in view: use the one inside the corners. If that isn't clear, ask to move closer instead of guessing.
+   A label's QR code and its barcode are the same item, and a maker's barcode that isn't in the list gives way to one that is. */
+var twoAt=0;
+function pick(l){var nl=l.filter(function(x){return!lotOnly(codeFrom(x.t))});if(nl.length)l=nl;var by={},st={},ks,inn;l.forEach(function(x){var c=codeFrom(x.t),L=look(c),k=L?'i'+L.b:'c'+normC(c),mid=x.b?[x.b.l+x.b.w/2,x.b.t+x.b.h/2]:null;if(!c||mid&&(mid[0]<0||mid[0]>100||mid[1]<0||mid[1]>100))return;
+  x.in=!mid||(mid[0]>RD.l&&mid[0]<RD.l+RD.w&&mid[1]>RD.t-4&&mid[1]<RD.t+RD.h+4);if(!by[k]||x.in&&!by[k].in)by[k]=x;by[k].known=!!L;st[k]=st[k]||siteOf(x.t);by[k].s=st[k]});
+ ks=Object.keys(by);if(ks.length<2)return ks.length?by[ks[0]]:null;
+ var kn=ks.filter(function(k){return by[k].known});if(kn.length===1)return by[kn[0]];if(kn.length)ks=kn;
+ inn=ks.filter(function(k){return by[k].in});return inn.length===1?by[inn[0]]:'two'}
+function sawAll(l){var x=pick(l);if(x==='two'){if(busy||Date.now()<pauseUntil)return;hold=null;retReset();$('#hint').textContent='Two labels in view. Move closer to one';twoAt=Date.now();return}
+ if(x){if(twoAt){twoAt=0;$('#hint').textContent='Point at the barcode'}onCode(x.t,x.b,x.s)}else if(twoAt&&Date.now()-twoAt>1500){twoAt=0;retReset()}}
 var lastSeen=0,pauseUntil=0;
 var HOLD=1000,GAP=600,hold=null;
 function startRing(){var r=$('#ret'),fg=r.querySelector('.fg');r.classList.remove('hold');void fg.getBoundingClientRect();r.style.setProperty('--hold',HOLD+'ms');r.classList.add('hold');$('#hint').textContent='Hold steady\u2026';$('#hint').style.opacity=1}
 function stopRing(){$('#ret').classList.remove('hold')}
-function onCode(raw,box){var code=codeFrom(raw),now=Date.now();if(!code)return;
+function onCode(raw,box,st){var code=codeFrom(raw),now=Date.now();st=st||siteOf(raw);if(!code)return;
  if(code===lastCode){var away=now-lastSeen>1500;lastSeen=now;if(!away)return;lastCode=''}
  if(busy||now<pauseUntil)return;
- if(!hold||hold.code!==code){hold={code:code,t0:now,last:now};lockOn(box);startRing();return}
- hold.last=now;lockOn(box);
- if(now-hold.t0>=HOLD){hold=null;stopRing();$('#hint').style.opacity=0;lastCode=code;lastSeen=now;lastAt=now;pauseUntil=now+1500;flash();handle(code)}}
+ if(!hold||hold.code!==code){hold={code:code,t0:now,last:now,s:st};lockOn(box);startRing();return}
+ hold.last=now;hold.s=hold.s||st;lockOn(box);
+ if(now-hold.t0>=HOLD){st=hold.s;hold=null;stopRing();$('#hint').style.opacity=0;lastCode=code;lastSeen=now;lastAt=now;pauseUntil=now+1500;flash();handle(code,st)}}
 setInterval(function(){if(hold&&Date.now()-hold.last>GAP){hold=null;if(!busy)retReset();else stopRing()}},100);
 var pending=null;
 function verbFor(m,q){return (m==='out'?'Take out ':m==='xfer'?'Move ':'Put in ')+q+(m==='xfer'?' '+from+' → '+other(from):' at '+area)}
 function onHand(it,a){return a==='Ridgeway'?it.r:it.d}
 function step(t,a,b){return '<div class="chg"><div><small>'+esc(t)+' now</small><b>'+a+'</b></div><i>&rarr;</i><div><small>After</small><b>'+b+'</b></div></div>'}
 function over(it,q){return it&&mode!=='in'&&q>onHand(it,mode==='xfer'?from:area)}
-function amtLabel(){var q=Math.max(1,parseInt($('#aQ').value)||1),it=items[pending],n=q*curMult,at=mode==='xfer'?from:area,h=it?onHand(it,at):0,g=$('#aGo'),no=over(it,n);
- g.className='go '+mode;g.textContent=verbFor(mode,q);
+var fromO=null;function isOrd(){var i=items[pending];return !!(i&&i.o>0&&mode==='in')}
+$$('[data-od]').forEach(function(b){b.onclick=function(){fromO=b.dataset.od==='1';amtLabel()}});
+var bigY='',bigT=0;
+/* 20 or more, or more than twice the par. One scan of a box barcode is never a typing slip */
+function bigN(it,q,n){var p=it?(mode==='xfer'?from:area)==='Ridgeway'?it.pr:it.pd:0;return q>1&&(n>=20||p>0&&n>2*p&&n>=6)}
+function amtLabel(){bigY='';var q=Math.max(1,parseInt($('#aQ').value)||1),it=items[pending],n=q*curMult,at=mode==='xfer'?from:area,h=it?onHand(it,at):0,g=$('#aGo'),no=over(it,n);
+ g.className='go '+mode;g.textContent=verbFor(mode,q);var io=isOrd();$('#aOrd').hidden=!io;if(io)$('#aOrdT').textContent=it.o+' on order. What are you putting in?';$$('[data-od]').forEach(function(b){var y=fromO===(b.dataset.od==='1');b.classList.toggle('on',y);b.setAttribute('aria-pressed',y)});g.disabled=io&&fromO===null;if(g.disabled)g.textContent='Pick one above';
  $('#aChg').innerHTML=!it?'':no?'<div class="chg off"><b>The app shows only '+h+' at '+esc(at)+'</b><small>'+(mode==='xfer'?'The app moves '+h+', and cadre will count this bin at both sites.':'You can still take '+n+'. The app '+(h?'goes to':'stays at')+' 0 and cadre will count this bin.')+'</small></div>':step(at,h,mode==='in'?h+n:h-n)+(mode==='xfer'?step(other(from),onHand(it,other(from)),onHand(it,other(from))+n):'')}
 function sheetUi(){$$('.m2 button').forEach(function(b){b.classList.toggle('on',b.dataset.m2===mode)});$$('.a2 button').forEach(function(b){b.classList.toggle('on',b.dataset.a2===area)});
  $('.a2').hidden=mode==='xfer';$('#dir2').hidden=mode!=='xfer';$('#d2F').textContent=from;$('#d2T').textContent=other(from);
- $('#aTag').className='tag '+mode;$('#aTag').textContent={in:'IN',out:'OUT',xfer:'MOVE'}[mode];amtLabel()}
+ $('#aTag').className='tag '+mode;$('#aTag').textContent={in:'IN',out:'OUT',xfer:'MOVE'}[mode];again();amtLabel()}
 $$('.m2 button').forEach(function(b){b.onclick=function(){mode=b.dataset.m2;ui();sheetUi()}});
 $$('.a2 button').forEach(function(b){b.onclick=function(){area=b.dataset.a2;ui();sheetUi()}});
 $('#swap2').onclick=function(){from=other(from);ui();sheetUi()};
-function openAmt(code){var it=items[code];busy=true;pending=code;
+function openAmt(code,n){var it=items[code];busy=true;pending=code;fromO=null;
  $('#aName').textContent=it?it.n:code;$('#aSites').innerHTML=(it?sites(it):'')+(curMult>1?'<br><b>Box barcode: each counts as '+curMult+'</b>':'');
- $('#aQ').value=1;sheetUi();$('#amt').hidden=false;beep(true);
+ $('#aQ').value=n||1;sheetUi();$('#aSw').hidden=!swAt;$('#aSw').textContent='This label is for '+swAt+', so the site is now '+swAt+'.';swAt='';$('#amt').hidden=false;beep(true);
  if(online&&Date.now()-listAt>15000)loadItems(true).then(function(){if(pending===code){if(items[code])$('#aSites').innerHTML=sites(items[code])+(curMult>1?'<br><b>Box barcode: each counts as '+curMult+'</b>':'');amtLabel()}})}
 function closeAmt(){$('#amt').hidden=true;pending=null;busy=false}
 $('#aQ').addEventListener('input',amtLabel);
@@ -418,52 +553,59 @@ $('#aM').onclick=function(){$('#aQ').value=Math.max(1,(+$('#aQ').value||1)-1);am
 $('#aP').onclick=function(){$('#aQ').value=(+$('#aQ').value||1)+1;amtLabel()};
 $$('.chips button').forEach(function(b){b.onclick=function(){$('#aQ').value=b.dataset.q;amtLabel()}});
 $('#aNo').onclick=function(){var c=pending;closeAmt();retReset();lastCode='';show('undo','Canceled',esc(items[c]?items[c].n:c)+' was not saved.')};
-$('#aGo').onclick=function(){var c=pending,q=Math.max(1,parseInt($('#aQ').value)||1)*curMult;$('#amt').hidden=true;pending=null;busy=false;saveScan(c,q)};
+$('#aGo').onclick=function(){var c=pending,q=Math.max(1,parseInt($('#aQ').value)||1)*curMult,o=isOrd()&&fromO===true;if(isOrd()&&fromO===null)return;if(bigN(items[c],q/curMult,q)&&bigY!==mode+q){bigY=mode+q;bigT=Date.now();beep(false);$('#aGo').textContent='Yes, '+q;$('#aChg').innerHTML='<div class="chg off big1" role="alert"><b>'+esc(verbFor(mode,q))+'?</b><small>That is more than usual. Check the number, then tap Yes.</small></div>';return}if(bigY&&Date.now()-bigT<600)return;$('#amt').hidden=true;pending=null;busy=false;saveScan(c,q,true,o)};
 $('#lM').onclick=function(){$('#lQ').value=Math.max(1,(+$('#lQ').value||1)-1)};
-$('#lP').onclick=function(){$('#lQ').value=(+$('#lQ').value||1)+1};
+$('#lP').onclick=function(){$('#lQ').value=(+$('#lQ').value||0)+1};
 $$('[data-l]').forEach(function(b){b.onclick=function(){$('#lQ').value=b.dataset.l}});
 $('#lNo').onclick=function(){linkClose();show('undo','Link canceled','Nothing changed.')};
-$('#lGo').onclick=function(){var pin=opsPin||($('#lPin').value||'').trim(),m=Math.max(1,parseInt($('#lQ').value)||1),c=linkCode,t=linkTo;
+$('#lGo').onclick=function(){if(!(parseInt($('#lQ').value)>0)){$('#lErr').textContent='Pick how many are in it. A single package is 1.';return}var pin=opsPin||($('#lPin').value||'').trim(),m=Math.max(1,parseInt($('#lQ').value)||1),c=linkCode,t=linkTo;
  if(!pin){$('#lErr').textContent='Enter the Course-Ops PIN.';return}
  $('#lGo').disabled=true;$('#lErr').textContent='Linking\u2026';
  call({action:'link',code:c,target:t,mult:m,by:($('#who').value||'').trim(),pin:pin}).then(function(r){opsPin=pin;opsAt=Date.now();$('#lGo').disabled=false;linkClose();beep(true);
   ALT[normC(r.code)]={b:t,m:r.mult};if(items[t]){items[t].x=(items[t].x||[]).concat([[r.code,r.mult]]);keepItems()}show('in','Linked',esc(r.code)+' now scans as '+esc(items[t]?items[t].n:t)+(r.mult>1?' (counts as '+r.mult+')':'')+'.')})
  .catch(function(e){$('#lGo').disabled=false;if(/PIN/i.test(e.message))opsPin='';$('#lPinW').hidden=!!opsPin;$('#lErr').textContent=e.message})};
-function handle(code){var who=($('#who').value||'').trim();
+var askedFor='';
+var swAt='';
+function handle(code,st){var who=($('#who').value||'').trim();
+ if(!look(code)&&online&&navigator.onLine!==false&&Date.now()-listAt>15000&&askedFor!==code){askedFor=code;busy=true;retBusy();$('#hint').textContent='New barcode? Checking the list\u2026';$('#hint').style.opacity=1;loadItems(true).then(function(){busy=false;handle(code,st)});return}
+ askedFor='';
  if(linkCode){linkTarget(code);return}
+ if(st&&st!==area&&(binOn||cntOn)&&look(code)){beep(false);retDone(false);lastCode='';show('err','That label is for '+st,(cntOn?'You are counting ':'You are assigning bins at ')+esc(area)+'. Nothing was changed. If you are at '+st+', switch the site first.');return}
  if(binOn){binScan(code);return}
  if(cntOn){cntScan(code);return}
  var L=look(code);curMult=L?L.m:1;if(L)code=L.b;var it=items[code];
  if(!who){beep(false);retDone(false);show('err','Add your name first','Type your rank and name at the top so the scan is logged to you.');lastCode='';return}
- if(Object.keys(items).length&&!it){beep(false);retDone(false);show('err','Unknown barcode',esc(code)+' isn’t in the list'+(online?'':' from '+hhmm(listAt)+' on this phone')+'.<br><button class="lnkB">Course-Ops: link it to an item</button>');var uc=code;$$('.lnkB').forEach(function(b){b.onclick=function(){linkStart(uc)}});return}
+ if(Object.keys(items).length&&!it&&lotOnly(code)){beep(false);retDone(false);show('err','That is the lot barcode','It changes with every shipment. Scan the other barcode on the package, or the label on the bin.');return}
+ if(Object.keys(items).length&&!it){beep(false);retDone(false);show('err','Unknown barcode',esc(code)+' isn’t in the list'+(online?'':' from '+hhmm(listAt)+' on this phone')+'.<div class="bt2"><button class="fnB">Find it by name</button><button class="lnkB">Course-Ops: link it</button></div>');var uc=code;$$('.fnB').forEach(function(b){b.onclick=function(){$('#fndOpen').onclick()}});$$('.lnkB').forEach(function(b){b.onclick=function(){linkStart(uc)}});return}
+ swAt='';if(st&&it&&st!==(mode==='xfer'?from:area)){swAt=st;if(mode==='xfer')from=st;else area=st;ui()}
  $('#ret').className='ret lock done';busy=true;
- setTimeout(function(){busy=false;if(ask)openAmt(code);else saveScan(code,Math.max(1,parseInt($('#qty').value)||1)*curMult)},650)}
-var anyJob=null;function anyGo(){var j=anyJob;anyJob=null;Cat.stop();$('#pop').classList.remove('on');$$('.anyB').forEach(function(b){b.remove()});if(j)saveScan(j.c,j.q,true)}
-function bad(code,q,title,sub,b){beep(false);retDone(false);lastCode=code;lastSeen=Date.now();anyJob={c:code,q:q};show('err',title,sub+(b?'<br><button class="anyB">'+b+'</button>':''));$$('.anyB').forEach(function(b){b.onclick=anyGo})}
-function saveScan(code,q,force){var who=($('#who').value||'').trim(),it=items[code],name=it?esc(it.n):esc(code);
- if(!force&&it&&q/curMult>50){bad(code,q,'Not saved: '+q+' is a lot',name+': '+(mode==='out'?'take out ':mode==='xfer'?'move ':'put in ')+q+'? Check the amount and scan again, or save it if it&rsquo;s right.','Yes, save '+q);return}
+ setTimeout(function(){busy=false;var n=Math.max(1,parseInt($('#qty').value)||1);if(ask||mode==='in'&&it&&it.o>0)openAmt(code,ask?1:n);else saveScan(code,n*curMult)},swAt&&!ask?1100:650);if(swAt){$('#hint').textContent='This label is for '+swAt+'. Switched to '+swAt;$('#hint').style.opacity=1}}
+var anyJob=null;function anyGo(){var j=anyJob;anyJob=null;Cat.stop();$('#pop').classList.remove('on');$$('.anyB').forEach(function(b){b.remove()});if(j)saveScan(j.c,j.q,true,j.o)}
+function bad(code,q,title,sub,b,o){beep(false);retDone(false);lastCode=code;lastSeen=Date.now();anyJob={c:code,q:q,o:o};show('err',title,sub+(b?'<br><button class="anyB">'+b+'</button>':''));$$('.anyB').forEach(function(b){b.onclick=anyGo})}
+function saveScan(code,q,force,ord){var who=($('#who').value||'').trim(),it=items[code],name=it?esc(it.n):esc(code);
+ if(!force&&it&&q/curMult>50){bad(code,q,'Not saved: '+q+' is a lot',name+': '+(mode==='out'?'take out ':mode==='xfer'?'move ':'put in ')+q+'? Check the amount and scan again, or save it if it&rsquo;s right.','Yes, save '+q,ord);return}
  if(!force&&q>=20&&q<=50&&!confirm((mode==='out'?'Take out ':mode==='xfer'?'Move ':'Put in ')+q+' × '+(it?it.n:code)+'?')){retDone(false);show('err','Not saved','Canceled. Fix the quantity and scan again.');return}
  if(!stream)$('#last').scrollIntoView({block:'center'});
- busy=true;var m=mode,a=area,f=from,t=other(from),was=it?onHand(it,m==='xfer'?f:a):null,ba=function(x,y){return x==null?'':'<b>'+x+' &rarr; '+y+'</b> · '};retBusy();show(m,name,'saving…');
- var e={id:newId(),k:m==='xfer'?'xfer':'scan',b:code,n:it?it.n:code,qty:q,by:who,at:Date.now()};if(m==='xfer'){e.from=f;e.to=t}else{e.mode=m;e.area=a}
+ busy=true;var m=mode,a=area,f=from,t=other(from),was=it?onHand(it,m==='xfer'?f:a):null,ba=function(x,y){return x==null?'':'<b>'+x+' &rarr; '+y+'</b>'};retBusy();show(m,name,'saving…');
+ var e={id:newId(),k:m==='xfer'?'xfer':'scan',b:code,n:it?it.n:code,qty:q,by:who,at:Date.now()};if(m==='xfer'){e.from=f;e.to=t}else{e.mode=m;e.area=a;if(ord)e.order=true}
  send(e,function(err,r){
-  if(err&&err.net&&once){var i=items[code];beep(true);lastAct={q:e.id};retDone(true);
-   show(m,'Kept on this phone: '+(i?esc(i.n):name)+' '+(m==='in'?'+':m==='out'?'−':'')+q+(m==='xfer'?' '+esc(f)+' → '+esc(t):' at '+esc(a)),ba(was,m==='in'?was+q:Math.max(0,was-q))+(i?sites(i)+' · ':'')+'sends when the signal is back',true);
-   tally(m,q);hist(qText(e))}
+  if(err&&err.net&&once){var i=items[code];beep(true);lastAct={q:e.id};keepAct(e,lastAct);retDone(true);
+   show(m,'Kept on this phone: '+(i?esc(i.n):name)+' '+(m==='in'?'+':m==='out'?'−':'')+q+(m==='xfer'?' '+esc(f)+' → '+esc(t):' at '+esc(a)),ba(was,m==='in'?was+q:Math.max(0,was-q))+(i?sites(i)+'<br>':'')+(online&&navigator.onLine!==false?'Google is slow right now. It sends on its own.':'Sends when the signal is back.'),true);
+   tally(m,q);hist(qText(e),e.id)}
   else if(err){beep(false);retDone(false);show('err','Not saved: '+name,esc(err.message)+(err.net?'. Check the signal and scan again.':'.'));lastCode=''}
-  else if(m==='xfer'){var i=items[r.item.barcode];beep(r.moved>0);lastAct=r.moved>0?{kind:'xfer',barcode:i.b,from:f,to:t,qty:r.moved}:null;
-   show(r.moved>0?'xfer':'err',esc(i.n)+' '+r.moved+' moved '+esc(f)+' → '+esc(t),sites(i)+(r.moved<r.want?' · the app had only '+r.moved+' at '+esc(f)+'. <b>Cadre will count both bins.</b>':''),r.moved>0);retDone(r.moved>0);if(r.moved>0){tally('xfer',r.moved);hist('<b>MOVE '+r.moved+'</b>&nbsp;'+esc(i.n))}}
-  else{var i=items[r.item.barcode],n=Math.abs(r.after-r.before);beep(true);lastAct=n>0?{kind:'scan',barcode:i.b,area:a,mode:m,qty:n}:null;
-   show(m,esc(i.n)+' '+(m==='in'?'+':'−')+(r.short?q:n)+' at '+esc(a),r.short?(r.before?'The app had '+r.before+', so it is now 0. ':'The app already had 0. ')+'<b>Cadre will count this bin.</b>':ba(r.before,r.after)+sites(i),n>0);retDone(true);tally(m,r.short?q:n);hist('<b>'+(m==='in'?'IN +':'OUT −')+(r.short?q:n)+'</b>&nbsp;'+esc(i.n)+' · '+esc(a))}
+  else if(m==='xfer'){var i=items[r.item.barcode];beep(r.moved>0);lastAct=r.moved>0?{kind:'xfer',t:e.at,barcode:i.b,from:f,to:t,qty:r.moved}:null;keepAct(e,lastAct);
+   show(r.moved>0?'xfer':'err',esc(i.n)+' '+r.moved+' moved '+esc(f)+' → '+esc(t),sites(i)+(r.moved<r.want?'<br>The app had only '+r.moved+' at '+esc(f)+'. <b>Cadre will count both bins.</b>':''),r.moved>0);retDone(r.moved>0);if(r.moved>0){tally('xfer',r.moved);hist('<b>MOVE '+r.moved+'</b>&nbsp;'+esc(i.n),e.id)}}
+  else{var i=items[r.item.barcode],n=Math.abs(r.after-r.before);beep(true);lastAct=n>0?{kind:'scan',t:e.at,barcode:i.b,area:a,mode:m,short:!!r.short,qty:n,ord:r.ord?r.ord.id:undefined}:null;keepAct(e,r.early?null:lastAct);
+   show(m,esc(i.n)+' '+(m==='in'?'+':'−')+(r.short?q:n)+' at '+esc(a),r.short?(r.before?'The app had '+r.before+', so it is now 0. ':'The app already had 0. ')+'<b>Cadre will count this bin.</b>':sites(i,a,r.before)+(r.ord?'<br><b>'+(i.o?i.o+' still on order':'Order complete')+'</b>':''),n>0);retDone(true);tally(m,r.short?q:n);hist('<b>'+(m==='in'?'IN +':'OUT −')+(r.short?q:n)+'</b>&nbsp;'+esc(i.n)+' · '+esc(a),e.id)}
   busy=false;if(!ask)$('#qty').value=1;pauseUntil=Date.now()+1200})}
-function doUndo(){var a=lastAct;if(!a)return;if(a.spot){binUndo(a);return}lastAct=null;if($('#undoBtn'))$('#undoBtn').disabled=true;
+function doUndo(){var a=lastAct;if(!a)return;if(a.spot){binUndo(a);return}lastAct=null;var sid=sessOf(a),kept=sess[sid],li=sid&&sessLi(sid);if(sid){sessOff(sid);tally(kept.m,-kept.q)}if(li)li.classList.add('gone');if($('#undoBtn'))$('#undoBtn').disabled=true;
  var tell=function(b,n,sub){beep(true);var i=items[b];show('undo','Undone: '+esc(i?i.n:n),(i?sites(i):'')+(sub||''));hist('<b>UNDO</b>&nbsp;'+esc(i?i.n:n))};
  if(a.q){var e=qFind(a.q);if(!e||e.err){show('err','Nothing to undo','That scan is no longer waiting on this phone.');return}
   if(e.sent)qSet(e.id,function(x){x.back=1});else qDel(e.id);   /* may already be in the sheet: finish sending it, then reverse it there */
   recount(e.b);pill();tell(e.b,e.n);return}
  var i=items[a.barcode],n=i?i.n:a.barcode;
  send({id:newId(),k:'undo',b:a.barcode,n:n,a:a,by:($('#who').value||'').trim(),at:Date.now()},function(err){
-  if(err&&!(err.net&&once)){lastAct=a;show('err','Undo not saved',esc(err.message),true);return}
+  if(err&&!(err.net&&once)){lastAct=a;if(kept&&!/already right/.test(err.message)){sess[sid]=kept;tally(kept.m,kept.q);if(li){li.classList.remove('gone');var b=document.createElement('button');b.textContent='Undo';b.onclick=function(){undoOne(sid)};li.querySelector('.hr').appendChild(b)}}show('err','Undo not saved',esc(err.message),true);return}
   tell(a.barcode,n,err?' · sends when the signal is back':'')})}
 /* ---------- assign bins (Course-Ops) ----------
    Pick a bin, scan the item that goes in it. Not queued: each one must reach the sheet before the bin moves on. */
@@ -473,7 +615,7 @@ function shAt(n){var c=String.fromCharCode(65+n%26);return n>25?c+c:c}
 function isSh(x){return /^([A-Z])\1?$/.test(x)}
 function spNo(s){if(!s)return 1e6;var p=s.split(',')[0].split('-');return isSh(p[0])?(p[0].charCodeAt(0)-65+(p[0].length>1?26:0))*1000+(+p[1]||0):1e5}
 var bS=0,bB=1,bPk=[],binWant=null,cntWant=null;try{binWant=new URLSearchParams(location.search).get('bins');cntWant=new URLSearchParams(location.search).get('count')}catch(e){}
-function footUi(){$('#binOpen').hidden=!room||binOn||cntOn;$('#cntOpen').hidden=!cntDays||binOn||cntOn;$('#appOpen').hidden=appOn;if(appOn&&(binOn||cntOn))appHide(1)}
+function footUi(){$('#binOpen').hidden=!room||binOn||cntOn;$('#cntOpen').hidden=!cntDays||binOn||cntOn;$('#appOpen').hidden=appOn;$('#staff').hidden=!$('#staff button:not([hidden])');if(appOn&&(binOn||cntOn))appHide(1)}
 function binUi(){var h=HUES[bS%HUES.length],L=shAt(bS);$('#bL').style.borderColor=h;$('#bL').innerHTML=L;$('#bN').style.borderColor=h;var w=binWh();if(w)$('#bN').innerHTML='<i>No bin</i>';else $('#bN').textContent=bB;$('#bS').value=bS;$('#bB').value=bB;
  var m=binMu();$('#bMw').hidden=!multi;$('#bT').hidden=$('#bWw').hidden=m;$('#bM').hidden=$('#bB').hidden=$('#bP').hidden=$('#bXw').hidden=m||w;$('#bG').hidden=$('#bK').hidden=!m;$('.binr').classList.toggle('one',m||w);if(!m)return;
  var g='<button type="button" class="whl" data-bk="'+L+'" aria-pressed="'+(bPk.indexOf(L)>=0)+'">Shelf '+L+', no bin</button>',n,x;for(n=1;n<=room[1];n++){x=L+'-'+n;g+='<button type="button" data-bk="'+x+'" aria-label="Bin '+x+'" aria-pressed="'+(bPk.indexOf(x)>=0)+'">'+n+'</button>'}$('#bG').innerHTML=g;$('#bG').setAttribute('aria-label','Bins on shelf '+L);
@@ -484,8 +626,11 @@ function putIn(s){return isSh(s)?'on shelf '+s:'in '+String(s).split(', ').map(f
 function binPk(e){var b=e.target.closest('[data-bk]');if(!b||busy)return;var x=b.dataset.bk,i=bPk.indexOf(x);if(i<0)bPk.push(x);else bPk.splice(i,1);bPk.sort(function(a,c){return spNo(a)-spNo(c)});var t=$('#bG').scrollTop,g=b.parentNode.id==='bG';binUi();$('#bG').scrollTop=t;var f=$('#bG [data-bk="'+x+'"]');if(g&&f)f.focus()}
 function binMove(d){bB+=d;if(bB>room[1]){if(bS+1<room[0]){bS++;bB=1}else bB=room[1]}if(bB<1){if(bS){bS--;bB=room[1]}else bB=1}binUi()}
 function binReady(){footUi();if(cntDays&&cntWant!==null){if(/^[rd]/i.test(cntWant))area=/^r/i.test(cntWant)?'Ridgeway':'Darrio';cntWant=null;history.replaceState(null,'',location.pathname);cntShow();return}if(room&&binWant!==null){if(/^[rd]/i.test(binWant))area=/^r/i.test(binWant)?'Ridgeway':'Darrio';binWant=null;history.replaceState(null,'',location.pathname);binShow()}}
-function binShow(){binOn=true;if(Date.now()-opsAt>9e5)opsPin='';lastAct=null;$('#bS').innerHTML=Array.apply(null,Array(room[0])).map(function(z,i){return '<option value="'+i+'">'+shAt(i)+'</option>'}).join('');$('#binBox').hidden=false;footUi();$('#binPin').hidden=!!opsPin;$('#binSet').hidden=!opsPin;$('#binErr').textContent='';ui();binUi();window.scrollTo(0,0)}
+function binShow(){popOff();binOn=true;if(Date.now()-opsAt>9e5)opsPin='';lastAct=null;$('#bS').innerHTML=Array.apply(null,Array(room[0])).map(function(z,i){return '<option value="'+i+'">'+shAt(i)+'</option>'}).join('');$('#binBox').hidden=false;footUi();$('#binPin').hidden=!!opsPin;$('#binSet').hidden=!opsPin;$('#binErr').textContent='';ui();binUi();window.scrollTo(0,0)}
 function binHide(){binOn=false;opsPin='';bPk=[];$('#bMu').checked=$('#bWh').checked=false;$('#bPin').value='';$('#binBox').hidden=true;footUi();lastAct=null;lastCode='';ui();show('undo','Done assigning bins','Scans take out, put in and move again.')}
+$('#bC').checked=!!P.bc;$('#bC').onchange=function(){P.bc=$('#bC').checked;save()};
+/* the bin is saved: ask how many are in it while the person is standing there */
+function binCount(b,a){if(!$('#bC').checked||!binOn)return;if(qGet().some(function(e){return!e.err})){pump();show('err','Bin saved, not counted','Scans are still waiting to send. Count this one after they are sent.');return}setTimeout(function(){if(!binOn||busy)return;popOff();cAt={b:b,a:a};busy=true;cntAsk('')},700)}
 $('#binOpen').onclick=binShow;$('#bDone').onclick=function(){if(!busy)binHide()};
 $('#bG').onclick=$('#bK').onclick=binPk;$('#bWh').onchange=$('#bMu').onchange=function(){lastCode='';binUi()};$('#bM').onclick=function(){if(!busy)binMove(-1)};$('#bP').onclick=function(){if(!busy)binMove(1)};
 $('#bS').onchange=function(){bS=+$('#bS').value;bB=1;binUi()};$('#bB').onchange=function(){bB=Math.min(room[1],Math.max(1,parseInt($('#bB').value)||1));binUi()};
@@ -500,7 +645,7 @@ function binScan(code){var who=($('#who').value||'').trim(),L=look(code),no=func
  var m=binMu(),w1=binWh(),pk=bPk.slice();if(m&&!pk.length){no('Pick the bins first','Tap every bin it is in, then scan it again.');return}
  var it=items[L.b],s=shAt(bS),b=bB,s0=bS,a=area,sp=m?pk.join(', '):w1?s:s+'-'+b,q={action:'spot',code:L.b,shelf:s,bin:w1?'':b,area:a,by:who,pin:opsPin};if(m){var f=pk[0].split('-');q.shelf=f[0];q.bin=f[1]||'';q.more=pk.slice(1).join(', ')}busy=true;retBusy();
  call(q).then(function(r){busy=false;opsAt=Date.now();pauseUntil=Date.now()+1200;if(r.unknown){no('Not saved','That item is no longer in the list.');return}
-  var w=binName(r.was);beep(true);retDone(true);if(r.item)upd(r.item);if(r.same){lastAct=null;show('in',esc(it.n)+' is '+esc(putIn(w)),'It was already there. To change its bins, turn on Multiple bins.');return}lastAct=w===sp?null:{spot:1,b:L.b,area:a,was:r.was,s:s0,n:b,wh:w1,pk:m?pk:null};show('in',esc(it.n)+' is '+putIn(sp),esc(a)+(w===sp?', it was already there':w?', was '+esc(w):''),w!==sp);hist('<b>'+sp+'</b>&nbsp;'+esc(it.n)+' · '+esc(a));
+  var w=binName(r.was);beep(true);retDone(true);if(r.item)upd(r.item);if(r.same){lastAct=null;show('in',esc(it.n)+' is '+esc(putIn(w)),'It was already there. To change its bins, turn on Multiple bins.');binCount(L.b,a);return}lastAct=w===sp?null:{spot:1,b:L.b,area:a,was:r.was,s:s0,n:b,wh:w1,pk:m?pk:null};show('in',esc(it.n)+' is '+putIn(sp),esc(a)+(w===sp?', it was already there':w?', was '+esc(w):''),w!==sp);hist('<b>'+sp+'</b>&nbsp;'+esc(it.n)+' · '+esc(a));binCount(L.b,a);
   if(m){if(bPk.join()===pk.join()){bPk=[];binUi()}return}
   if(!w1&&$('#bX').checked&&bS===s0&&bB===b)binMove(1)})
  .catch(function(e){busy=false;if(/PIN/i.test(e.message)){opsPin='';binShow()}no('Not saved: '+esc(it.n),esc(e.message)+(e.net?'. Check the signal and scan it again.':'.'))})}
@@ -511,7 +656,7 @@ function binUndo(a){lastAct=null;$$('#undoBtn,.undoB').forEach(function(b){b.dis
    Blind: the phone never shows the expected number first. The sheet compares, and a count that differs is saved only after a second look. */
 var cAt=null,cN=0,cSaw=null,dueAll=false,DAY=86400000;
 function cntGo(){cntOn=true;lastAct=null;$('#cntBox').hidden=false;$('#cntPin').hidden=!!lPinOk;$('#cntSet').hidden=!lPinOk;$('#cntErr').textContent='';footUi();ui();dueUi()}
-function cntShow(){dueAll=false;cntGo();window.scrollTo(0,0)}
+function cntShow(){popOff();dueAll=false;cntGo();window.scrollTo(0,0)}
 function cntHide(){cntOn=false;lPinOk='';$('#cPin').value='';$('#cntBox').hidden=$('#dueCard').hidden=$('#cntEnd').hidden=true;footUi();lastCode='';ui();show('undo','Done counting','Scans take out, put in and move again.')}
 $('#cntOpen').onclick=cntShow;$('#cDone').onclick=function(){if(!busy)cntHide()};
 function cntLogin(){var p=($('#cPin').value||'').trim();if(!p){$('#cntErr').textContent='Enter the cadre PIN.';return}$('#cGo').disabled=true;$('#cntErr').textContent='Checking\u2026';
@@ -522,10 +667,11 @@ function cInfo(i,a){var R=a==='Ridgeway';return{t:R?i.cr:i.cd,f:R?i.fr:i.fd,s:R?
 function daysAgo(t){return Math.max(0,Math.floor((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/DAY+.5))}
 function cWhen(t){if(!t)return 'Never counted';var n=daysAgo(t);return 'Last counted '+(n<1?'today':n===1?'yesterday':n+' days ago')}
 function dueList(a){return Object.keys(items).map(function(k){var i=items[k],c=cInfo(i,a);return{i:i,f:c.f,t:c.t,s:c.s||'',d:c.t?daysAgo(c.t):1e6}}).filter(function(x){return kept(x.i,a)&&(x.f||x.d>=(x.i.iv||90))})
- .sort(function(x,y){return(x.f?0:1)-(y.f?0:1)||y.d-x.d||spNo(x.s)-spNo(y.s)||x.i.n.localeCompare(y.i.n)})}
+ .sort(function(x,y){return(x.f?0:1)-(y.f?0:1)||spNo(x.s)-spNo(y.s)||x.i.n.localeCompare(y.i.n)})}
 function dueUi(){var on=cntOn&&!!lPinOk;$('#dueCard').hidden=$('#cntEnd').hidden=!on;if(!on)return;
  var L=dueList(area),n=L.length,all=Object.keys(items).filter(function(k){return kept(items[k],area)}).length,top=dueAll?L:L.slice(0,6);
  $('#dueT').textContent='Scan a bin\u2019s label, count what is there, then type the number.';
+ var dn=Object.keys(items).filter(function(k){var i=items[k],c=cInfo(i,area);return kept(i,area)&&c.t&&!c.f&&daysAgo(c.t)<1}).length;if(!$('#cwk').firstChild)$('#cwk').innerHTML=Puss.strip();$('#cwt').textContent=n?dn+' of '+(dn+n)+' counted today at '+area:'All caught up at '+area;Puss.trip($('#cwk').firstChild,area,n?dn/(dn+n):1);
  $('#dueH').textContent=n?n+' of '+all+' bins due at '+area:'All caught up at '+area;
  $('#dueL').innerHTML=top.map(function(x){return '<li><div><b>'+esc(x.i.n)+'</b><span class="sub">'+(x.s?(/,/.test(x.s)?'Bins ':isSh(x.s)?'Shelf ':'Bin ')+esc(x.s)+'. ':'')+esc(cWhen(x.t))+(x.t&&!x.f?', due every '+(x.i.iv||90):'')+(x.f?'<br><span class="why2">'+esc(x.f)+'</span>':'')+'</span></div><button data-cnt="'+esc(x.i.b)+'" aria-label="Count '+esc(x.i.n)+'">Count</button></li>'}).join('')||'<li><div class="sub">No bins are due here. You can still scan one to count it.</div></li>';
  $('#dueM').hidden=n<=top.length;$('#dueM').textContent='Show all '+n}
@@ -538,45 +684,108 @@ function cntScan(code){var L=look(code),no=function(t,s){beep(false);retDone(fal
  var i=items[L.b];if(!kept(i,area)&&!onHand(i,area)){no(esc(i.n)+' isn&rsquo;t kept at '+esc(area),'Check the site at the top.');return}
  if(qGet().some(function(e){return!e.err})){pump();no('Scans are still waiting to send','Count after they are sent, or the numbers would be off.');return}
  popOff();cAt={b:L.b,a:area};cSaw=null;busy=true;beep(true);cntAsk('')}
-function cntAsk(v){var i=items[cAt.b],c=cInfo(i,cAt.a);cSaw=null;$('#cName').textContent=i.n;$('#cSub').textContent='How many are '+(/,/.test(c.s||'')?'in '+(c.s.split(', ').some(isSh)?'':'bins ')+c.s.split(', ').map(function(x){return isSh(x)?'shelf '+x:x}).join(', ').replace(/, ([^,]*)$/,' and $1')+' together':isSh(c.s||'')?'on shelf '+c.s:c.s?'in bin '+c.s:'on the shelf')+' at '+cAt.a+'?'+(i.k?' Count the extras in the cage too.':'');$('#cErr').textContent='';$('#cAsk').hidden=false;$('#cOff').hidden=true;$('#cntS').hidden=false;$('#cQ').value=v;$('#cOk').disabled=false;$('#cOk').textContent='Check my count';$('#cQ').focus()}
+/* what to add up: [label, how many each one is]. Nothing for an item in one bin with no known box */
+function cParts(i,s){var m={},b=(i.x||[]).map(function(x){return +x[1]||1}).filter(function(n){return n>1&&!m[n]&&(m[n]=1)}).sort(function(a,c){return c-a}).slice(0,2).map(function(n){return['Full boxes of '+n,n]}),l=(s||'').split(', ').filter(Boolean),z=b.length?'Loose in ':'In ';
+ var o=(l.length>1?l:[l[0]||'']).map(function(x){return[l.length>1||i.k?x?z+(isSh(x)?'shelf ':'')+x:z+'the bin':'Loose ones',1]});if(i.k)o.push([z+'the cage',1]);return b.length||o.length>1?b.concat(o):[]}
+function cSum(){var t=0,any=false;$$('#cPt input').forEach(function(e){var v=e.value.replace(/\D/g,'');if(v){any=true;t+=v*e.dataset.n}});$('#cQ').value=any?t:'';$('#cErr').textContent='';cntT()}
+function cClr(){$$('#cPt input').forEach(function(e){e.value=''})}
+function cntAsk(v){var i=items[cAt.b],c=cInfo(i,cAt.a);cSaw=null;$('#cName').textContent=i.n;$('#cSub').textContent='How many '+(i.u?i.u+(/(x|ch|s)$/.test(i.u)?'es ':'s '):'')+'are '+(/,/.test(c.s||'')?'in '+(c.s.split(', ').some(isSh)?'':'bins ')+c.s.split(', ').map(function(x){return isSh(x)?'shelf '+x:x}).join(', ').replace(/, ([^,]*)$/,' and $1')+' together':isSh(c.s||'')?'on shelf '+c.s:c.s?'in bin '+c.s:'on the shelf')+' at '+cAt.a+'?'+(i.k?' Count the extras in the cage too.':'');$('#cErr').textContent='';$('#cAsk').hidden=false;$('#cOff').hidden=true;$('#cntS').hidden=false;$('#cQ').value=v;var pt=cParts(i,c.s);$('#cPt').hidden=!pt.length;$('#cPt').innerHTML=pt.length?'<p>Add it up here, or type the total above</p>'+pt.map(function(x){return '<label><span>'+esc(x[0])+'</span><input type="text" inputmode="numeric" maxlength="5" autocomplete="off" data-n="'+x[1]+'"></label>'}).join(''):'';$$('#cPt input').forEach(function(e){e.oninput=cSum});$('#cOk').disabled=false;$('#cOk').textContent='Check my count';if(!pt.length)$('#cQ').focus()}
+function cntT(){if(cAt)cAt.t=Date.now()}
 function cntShut(){$('#cntS').hidden=true;cAt=null;busy=false;retReset();lastCode='';pauseUntil=Date.now()+1200}
-$('#cM').onclick=function(){$('#cQ').value=Math.max(0,(parseInt($('#cQ').value)||0)-1)};$('#cP').onclick=function(){$('#cQ').value=(parseInt($('#cQ').value)||0)+1};
+$('#cQ').addEventListener('input',function(){cClr();cntT()});
+$('#cM').onclick=function(){cClr();cntT();$('#cQ').value=Math.max(0,(parseInt($('#cQ').value)||0)-1)};$('#cP').onclick=function(){cClr();cntT();$('#cQ').value=(parseInt($('#cQ').value)||0)+1};
 $('#cNo').onclick=function(){cntShut();show('undo','Canceled','No count was saved.')};
 $('#cRe').onclick=function(){cntAsk('')};
 function cntSend(saw){var c=cAt,i=items[c.b],b=saw==null?$('#cOk'):$('#cFix'),t=b.textContent;$('#cOk').disabled=$('#cFix').disabled=$('#cNo').disabled=$('#cRe').disabled=true;b.textContent='Checking\u2026';
  var end=function(){$('#cOk').disabled=$('#cFix').disabled=$('#cNo').disabled=$('#cRe').disabled=false;b.textContent=t};
- call({action:'count',barcode:c.b,area:c.a,n:cN,saw:saw,by:($('#who').value||'').trim(),pin:lPinOk}).then(function(r){end();if(r.unknown)throw new Error('That item is no longer in the list');gen++;upd(r.item);keepItems();
+ call({action:'count',barcode:c.b,area:c.a,n:cN,saw:saw,ago:c.t?Date.now()-c.t:0,by:($('#who').value||'').trim(),pin:binOn?opsPin:lPinOk}).then(function(r){end();if(r.unknown)throw new Error('That item is no longer in the list');gen++;upd(r.item);keepItems();
+  if(r.again){beep(false);cntAsk('');$('#cErr').textContent='This bin was counted or changed after you typed that. Count it again.';return}
   if(r.off){beep(false);cSaw=r.have;var d=cN-r.have;$('#cSub').textContent=c.a;$('#cOffT').textContent='You counted '+cN+'. The app has '+r.have+'.';$('#cOffS').textContent='That is '+Math.abs(d)+(d>0?' more':' fewer')+' than expected. Count once more to be sure.';$('#cFix').textContent='It really is '+cN;$('#cAsk').hidden=true;$('#cOff').hidden=false;return}
   cntShut();beep(true);retDone(true);show('in',r.diff?'Count fixed':'Count matches',esc(i.n)+', '+(r.diff?'<b>'+r.before+' &rarr; '+r.after+'</b>':r.after)+' at '+esc(c.a));hist('<b>COUNT '+r.after+'</b>&nbsp;'+esc(i.n)+(r.diff?', was '+r.before:', matched'));dueUi()})
- .catch(function(e){end();if(/PIN/i.test(e.message)){lPinOk='';cntShut();cntGo();show('err','Not saved',esc(e.message));return}$('#cAsk').hidden=false;$('#cOff').hidden=true;$('#cErr').textContent=(e.net?'No reply, so this may not have saved. Check the signal and try again.':e.message)})}
+ .catch(function(e){end();if(/PIN/i.test(e.message)){cntShut();if(binOn){opsPin='';binShow()}else{lPinOk='';cntGo()}show('err','Not saved',esc(e.message));return}$('#cAsk').hidden=false;$('#cOff').hidden=true;$('#cErr').textContent=(e.net?'No reply, so this may not have saved. Check the signal and try again.':e.message)})}
 $('#cOk').onclick=function(){var v=$('#cQ').value.trim();if(!/^\d{1,5}$/.test(v)){$('#cErr').textContent='Type the number you counted. Type 0 if the bin is empty.';return}cN=+v;cntSend(null)};
 $('#cFix').onclick=function(){cntSend(cSaw)};$('#cQ').addEventListener('keydown',function(e){if(e.key==='Enter')$('#cOk').onclick()});
 var zxP=null;
 function loadZX(){return zxP=zxP||new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=res;s.onerror=function(){zxP=null;rej(new Error('The barcode reader did not load'))};document.head.appendChild(s)})}
-function start(){var v=$('#vid');$('#go').disabled=true;$('#go').textContent='Starting…';
+var goNext=false;
+$('#who').addEventListener('change',function(){if(goNext&&$('#who').value.trim()&&!stream){goNext=false;start()}});
+function start(){var v=$('#vid');if($('#go').disabled)return;
+ if(!($('#who').value||'').trim()){goNext=true;nameIn=true;whoUi();needName(true);scrollTo(0,0);$('#who').focus();return}
+ goNext=false;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}nameIn=false;whoUi();catHop();$('#go').disabled=true;$('#go').textContent='Starting…';
  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camFail({name:'none'});return}
- navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false}).then(function(s){stream=s;v.srcObject=s;return v.play().catch(function(){})}).then(function(){
+ navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false}).then(function(s){stream=s;v.srcObject=s;return v.play().catch(function(){})}).then(function(){
   $('#start').hidden=true;$('#ret').hidden=false;$('#hint').hidden=false;retReset();
-  if('BarcodeDetector' in window){var det;try{det=new BarcodeDetector()}catch(e){det=null}
-   if(det){(function tick(){if(!stream)return;(v.readyState>=2?det.detect(v):Promise.resolve([])).then(function(r){if(r&&r.length){var bb=r[0].cornerPoints&&r[0].cornerPoints.length?r[0].cornerPoints:r[0].boundingBox?[{x:r[0].boundingBox.x,y:r[0].boundingBox.y},{x:r[0].boundingBox.x+r[0].boundingBox.width,y:r[0].boundingBox.y+r[0].boundingBox.height}]:null;onCode(r[0].rawValue,toBox(bb))}}).catch(function(){}).then(function(){timer=setTimeout(tick,150)})})();return}}
-  return loadZX().then(function(){var hints=new Map();hints.set(ZXing.DecodeHintType.TRY_HARDER,true);var rd=new ZXing.MultiFormatReader();rd.setHints(hints);var c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
-   (function tick(){if(!stream)return;if(v.readyState>=2&&v.videoWidth){var w=v.videoWidth,h=v.videoHeight,cw=Math.round(w*.8),ch=Math.round(h*.6);c.width=cw;c.height=ch;x.drawImage(v,(w-cw)/2,(h-ch)/2,cw,ch,0,0,cw,ch);
-     try{var r=rd.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(c))));if(r){var ox=(w-cw)/2,oy=(h-ch)/2,pts=(r.getResultPoints()||[]).filter(Boolean).map(function(p){return{x:p.getX()+ox,y:p.getY()+oy}});onCode(r.getText(),toBox(pts))}}catch(e){}}
-    timer=setTimeout(tick,200)})()})}).catch(camFail)}
-function camFail(e){$('#go').disabled=false;$('#go').textContent='Start camera';var n=e&&e.name;
+  if(!stream)return;camOn(stream);
+  var KINDS=['qr_code','data_matrix','code_128','code_39','ean_13','ean_8','upc_a','upc_e','itf'];
+  /* an ITF barcode has no check, so half of one can read as a shorter number. Real ones on boxes have 14 digits */
+  var fine=function(k,t){return !/^itf$/i.test(k)||/^\d{14}$/.test(t)};
+  return ('BarcodeDetector' in window?Promise.resolve(BarcodeDetector.getSupportedFormats?BarcodeDetector.getSupportedFormats():KINDS).then(function(f){var u=KINDS.filter(function(k){return f.indexOf(k)>=0});return u.indexOf('qr_code')<0||u.indexOf('code_128')<0?null:new BarcodeDetector({formats:u})}).catch(function(){return null}):Promise.resolve(null)).then(function(det){
+   if(det){(function tick(){if(!stream)return;(v.readyState>=2?det.detect(v):Promise.resolve([])).then(function(l){sawAll((l||[]).filter(function(x){return fine(x.format,x.rawValue)}).map(function(x){var q=x.boundingBox,pt=x.cornerPoints&&x.cornerPoints.length?x.cornerPoints:q?[{x:q.x,y:q.y},{x:q.x+q.width,y:q.y+q.height}]:null;return{t:long(x.format,x.rawValue),b:toBox(pt)}}))}).catch(function(){}).then(function(){timer=setTimeout(tick,150)})})();return}
+   var old=null,c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),t0=Date.now(),dead=0;
+   loadCpp().catch(function(){return loadZX()}).catch(function(e){dead=1;camFail(e)});setTimeout(function(){if(stream&&!cppOk)loadZX().catch(function(){})},4000);
+   (function tick(){if(!stream||dead)return;var z=eye(v),on=v.readyState>=2&&z,j=null,at=function(p){return{x:p.x+z.x,y:p.y+z.y}};
+    if(on){c.width=z.w;c.height=z.h;x.drawImage(v,z.x,z.y,z.w,z.h,0,0,z.w,z.h)}
+    if(on&&cppOk)j=ZXingWASM.readBarcodes(x.getImageData(0,0,z.w,z.h),{formats:['QRCode','DataMatrix','Code128','Code39','EAN13','EAN8','UPCA','UPCE','ITF'],textMode:'Plain',tryHarder:true,maxNumberOfSymbols:6}).then(function(l){return l.filter(function(q){return q.isValid!==false&&q.text&&fine(q.format,q.text)}).map(function(q){var p=q.position;return{t:q.text,b:toBox([p.topLeft,p.topRight,p.bottomRight,p.bottomLeft].map(at))}})});
+    else if(on&&window.ZXing){if(!old){var T=ZXing.BarcodeFormat,h=new Map();h.set(ZXing.DecodeHintType.TRY_HARDER,true);h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[T.QR_CODE,T.DATA_MATRIX,T.CODE_128,T.CODE_39,T.EAN_13,T.EAN_8,T.UPC_A,T.UPC_E,T.ITF]);old=new ZXing.MultiFormatReader();old.setHints(h)}
+     try{var q=old.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(c)))),k=ZXing.BarcodeFormat[q.getBarcodeFormat()];if(fine(k,q.getText()))j=Promise.resolve([{t:long(k,q.getText()),b:toBox((q.getResultPoints()||[]).filter(Boolean).map(function(p){return at({x:p.getX(),y:p.getY()})}))}])}catch(e){}}
+    else if(on&&Date.now()-t0>1500){$('#hint').textContent='Getting the reader ready…'}
+    (j||Promise.resolve([])).then(function(l){if(stream){if((cppOk||window.ZXing)&&/reader ready/.test($('#hint').textContent))$('#hint').textContent='Point at the barcode';sawAll(l)}}).catch(function(){}).then(function(){timer=setTimeout(tick,cppOk?110:200)})})()})}).catch(camFail)}
+/* The newer barcode reader, for phones with none built in (iPhones). It reads small and striped barcodes on a colored bin that the older one misses.
+   Kept on the phone after the first time, so it works with no signal. The numbers are its fingerprints: a file that was changed is not used. */
+var CPP='https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.9/dist/',cppP=null,cppOk=false;
+function pull(u,sha){var get=function(){return fetch(CPP+u).then(function(r){if(!r.ok)throw new Error('The barcode reader did not load');return r})},box=function(){return caches.open('ccatt-scanner-1')};
+ return (window.caches?box().then(function(c){return c.match(CPP+u).then(function(h){return h||get().then(function(r){var k=r.clone();return c.put(CPP+u,k).then(function(){return r},function(){return r})})})}).catch(get):get()).then(function(r){return r.arrayBuffer()})
+ .then(function(b){return crypto.subtle.digest('SHA-256',b).then(function(d){var h=Array.prototype.map.call(new Uint8Array(d),function(n){return('0'+n.toString(16)).slice(-2)}).join('');if(h===sha)return b;if(window.caches)box().then(function(c){c.delete(CPP+u)}).catch(function(){});throw new Error('The barcode reader did not load')})})}
+function loadCpp(){return cppP=cppP||new Promise(function(res,rej){if(!window.WebAssembly||!window.crypto||!crypto.subtle)throw new Error('This phone needs the older reader');
+ Promise.all([pull('iife/reader/index.js','456a27a109cfc6019695f19de634e8aac9e92b0b984757036de467a3c4f31057'),pull('reader/zxing_reader.wasm','98354cd653ca45dd875673c34ab4b0e995672f3eda758d6ab79a1ed8b77811f1')]).then(function(b){var s=document.createElement('script');s.textContent=new TextDecoder().decode(b[0]);document.head.appendChild(s);return ZXingWASM.prepareZXingModule({overrides:{wasmBinary:b[1]},fireImmediately:true})}).then(function(){cppOk=true;res()}).catch(function(e){cppP=null;rej(e)})})}
+if(!('BarcodeDetector' in window))setTimeout(function(){loadCpp().catch(function(){})},1500);
+/* a short UPC (8 digits, on small packages) written out in full, so every phone gives the same number */
+function long(k,t){if(!/^upc_?e$/i.test(k)||!/^[01]\d{7}$/.test(t))return t;var d=t.slice(1,7),e=+d[5],m=e<3?d.slice(0,2)+e+'0000'+d.slice(2,5):e===3?d.slice(0,3)+'00000'+d.slice(3,5):e===4?d.slice(0,4)+'00000'+d[4]:d.slice(0,5)+'0000'+e;return t[0]+m+t[7]}
+/* the part of the picture around the corners. What is off the screen is never read */
+function eye(v){var W=v.clientWidth,H=v.clientHeight,w=v.videoWidth,h=v.videoHeight;if(!w||!W)return null;var k=Math.max(W/w,H/h),vw=W/k,vh=H/k;return{x:Math.round((w-vw)/2+vw*.03),y:Math.round((h-vh)/2+vh*.14),w:Math.round(vw*.94),h:Math.round(vh*.66)}}
+/* flashlight and zoom, only on phones that have them, and the screen stays on while the camera is */
+var track=null,awake=null,camWas=0;
+function camOn(s){track=s.getVideoTracks()[0]||null;var c={};try{c=track&&track.getCapabilities?track.getCapabilities():{}}catch(e){}
+ $('#lite').hidden=!c.torch;$('#zoom').hidden=!(c.zoom&&c.zoom.max>=2);$('#lite').setAttribute('aria-pressed',false);$('#zoom').setAttribute('aria-pressed',false);$('#zoom').textContent='1\u00d7';
+ if(c.focusMode&&c.focusMode.indexOf('continuous')>=0)track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(function(){});
+ if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){if(stream)awake=l;else l.release()}).catch(function(){})}
+function camOff(){if(!stream)return;stream.getTracks().forEach(function(t){t.stop()});stream=null;track=null;clearTimeout(timer);hold=null;stopRing();if(awake){awake.release().catch(function(){});awake=null}
+ $('#start').hidden=false;$('#ret').hidden=$('#hint').hidden=$('#lite').hidden=$('#zoom').hidden=true;Cat.stop();$('#pop').classList.remove('on');$('#go').disabled=false;$('#go').textContent='Start camera';catStart()}
+$('#lite').onclick=function(){var b=$('#lite'),y=b.getAttribute('aria-pressed')!=='true';track&&track.applyConstraints({advanced:[{torch:y}]}).then(function(){b.setAttribute('aria-pressed',y)}).catch(function(){b.hidden=true})};
+$('#zoom').onclick=function(){var b=$('#zoom'),y=b.getAttribute('aria-pressed')!=='true';track&&track.applyConstraints({advanced:[{zoom:y?2:Math.max(1,track.getCapabilities().zoom.min)}]}).then(function(){b.setAttribute('aria-pressed',y);b.textContent=y?'2\u00d7':'1\u00d7'}).catch(function(){b.hidden=true})};
+function camFail(e){catStart();$('#go').disabled=false;$('#go').textContent='Start camera';var n=e&&e.name;
  show('err','Camera didn’t start',n==='NotAllowedError'?'Camera permission is off. Allow the camera for this site (Safari: aA menu, Website Settings, Camera) and tap Start camera again.':n==='NotFoundError'?'No camera was found.':esc(e&&e.message||'This browser can’t open the camera.'))}
-$('#go').onclick=start;
+$('#go').onclick=start;catStart();
 try{var L0=JSON.parse(localStorage.getItem('ccattItems')||'null');if(L0&&Array.isArray(L0.l)){listAt=L0.at;once=!!L0.once;cntDays=+L0.cnt||0;setItems(L0.l)}}catch(e){}
 /* opened from an item label's QR code: ?i=<barcode>&l=<R or D> goes straight to that item */
 var label=null;
 try{var SP=new URLSearchParams(location.search);if(SP.get('i')){label={c:SP.get('i').trim(),l:SP.get('l')||''};history.replaceState(null,'',location.pathname)}}catch(e){}
 function openLabel(){if(!label||busy||binOn||cntOn)return;var who=($('#who').value||'').trim(),L=look(label.c);
  if(!who){$('#lblN').textContent=L?items[L.b].n:label.c;$('#lblAsk').hidden=false;$('#who').focus();return}
- var c=label.c,l=label.l;label=null;$('#lblAsk').hidden=true;mode='out';if(/^[rd]/i.test(l))area=from=/^r/i.test(l)?'Ridgeway':'Darrio';ui();
+ var c=label.c,l=label.l;label=null;nameIn=false;$('#lblAsk').hidden=true;mode='out';if(/^[rd]/i.test(l))area=from=/^r/i.test(l)?'Ridgeway':'Darrio';ui();
  if(!L)$('#last').scrollIntoView({block:'center'});handle(c)}
 $('#lblGo').onclick=openLabel;$('#who').addEventListener('keydown',function(e){if(e.key==='Enter'){$('#who').blur();openLabel()}});
 pill();if(!qGet().length)sync('Connecting…');if(label&&look(label.c))openLabel();loadItems().then(function(){openLabel();pump()});
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&qGet().length)pump();if(document.hidden&&stream){stream.getTracks().forEach(function(t){t.stop()});stream=null;clearTimeout(timer);$('#start').hidden=false;$('#ret').hidden=true;$('#hint').hidden=true;Cat.stop();$('#pop').classList.remove('on');$('#go').disabled=false;$('#go').textContent='Start camera'}});
+/* Coming back: the camera starts again if it was on, the list is brought up to date, and a page left open all day gets the newest version */
+var born=Date.now();
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden){camWas=stream?Date.now():0;camOff();handOff();return}
+ var free=!busy&&!binOn&&!cntOn&&!appOn&&!linkCode;
+ if(free&&!qGet().length&&navigator.onLine!==false&&Date.now()-born>432e5&&/^http/.test(location.protocol)){location.reload();return}
+ if(free&&mode!=='out'&&Date.now()-(P.t||0)>36e5){mode='out';ui()}
+ if(qGet().length)pump();else if(Date.now()-listAt>60000)loadItems(true);
+ if(camWas&&Date.now()-camWas<6e5&&$('#amt').hidden){camWas=0;start()}});
+/* ---------- find by name: for a label that is torn, missing or won't scan ---------- */
+function near1(a,b){if(Math.abs(a.length-b.length)>1)return false;var n=0,x,y;while(n<a.length&&a[n]===b[n])n++;x=a.slice(n);y=b.slice(n);return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2)}
+function fnd(){var t=($('#fQ').value||'').trim().toLowerCase(),w=t.split(/\s+/).filter(Boolean),a=mode==='xfer'&&!binOn&&!cntOn?from:area,L=t?look(t.toUpperCase())||look(t):null,sq=function(x){return x.replace(/[^a-z0-9. ]/g,'')},all=Object.keys(items).map(function(k){return items[k]}),has=function(i,x){var h=(i.n+' '+i.b+' '+cInfo(i,a).s).toLowerCase(),q=sq(x);return h.indexOf(x)>=0||q.length>2&&sq(h).indexOf(q)>=0},l=all.filter(function(i){return w.every(function(x){return has(i,x)})});
+ if(!l.length&&w.length)l=all.filter(function(i){var n=i.n.toLowerCase().split(/[^a-z0-9]+/);return w.every(function(x){return has(i,x)||x.length>3&&!/\d/.test(x)&&n.some(function(y){return y.length>3&&near1(x,y)})})});
+ if(L)l=[items[L.b]].concat(l.filter(function(i){return i.b!==L.b}));l.sort(function(x,y){return(L?(y.b===L.b)-(x.b===L.b):0)||(y.n.toLowerCase().indexOf(t)===0)-(x.n.toLowerCase().indexOf(t)===0)||x.n.localeCompare(y.n)});
+ $('#fL').innerHTML=l.slice(0,40).map(function(i){var s=cInfo(i,a).s;return '<li><button data-f="'+esc(i.b)+'"><b>'+esc(i.n)+'</b><small>'+(s?(isSh(s)?'Shelf ':'')+esc(s)+' at ':'')+esc(a)+'</small></button></li>'}).join('')||'<li class="sub">'+(Object.keys(items).length?'Nothing matches. Try one word from the name.':'The list hasn\u2019t loaded yet.')+'</li>';
+ $('#fM').textContent=l.length>40?'And '+(l.length-40)+' more. Type part of the name.':''}
+function fndOff(){$('#fnd').hidden=true;document.body.style.overflow=''}
+$('#fndOpen').onclick=function(){if(busy)return;popOff();$('#fQ').value='';fnd();$('#fnd').hidden=false;document.body.style.overflow='hidden';$('#fQ').focus()};
+$('#fNo').onclick=fndOff;$('#fQ').addEventListener('input',function(){fnd();$('#fL').scrollTop=0});$('#fQ').addEventListener('keydown',function(e){if(e.key==='Enter'){$('#fQ').blur();var b=$$('#fL button');if(b.length===1)b[0].click()}});
+$('#fL').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;fndOff();lastCode='';pauseUntil=0;handle(b.dataset.f)});
 </script>
 </body>
 </html>
