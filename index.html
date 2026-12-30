@@ -105,6 +105,8 @@ main>.card:first-child{display:grid;grid-template-columns:minmax(0,1fr);gap:10px
 .chips.c5{grid-template-columns:repeat(5,1fr)}
 .cwk{position:relative;height:52px;margin:2px 0 6px}.cwk>i{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:2px;background:#e1e2dd;overflow:hidden}.cwk>i>b{display:block;height:100%;width:0;border-radius:2px;background:#17181a}.cwk>svg{position:absolute;bottom:2px;left:0;width:66px;height:50.6px;overflow:visible}.cwt{margin:0;font-size:14px;font-weight:600}.stc{display:flex;flex-direction:column;align-items:center}.stc svg{width:104px;height:90px;margin-bottom:-3px;position:relative;z-index:1;pointer-events:none}.tally{position:relative}#napC{position:absolute;left:10px;bottom:3px;width:98px;height:75px;z-index:2;overflow:visible;pointer-events:none;display:none}.tally.zz #napC{display:block}.tally.zz{padding-left:120px;color:#fff;font-weight:600}.tally.zz #tallyT,#tallyW:empty{display:none}#napC.stp{height:144px;bottom:-9px}body:has(#pop.on.hc) #stC{visibility:hidden!important}
 @media(max-height:700px){.stc svg{width:80px;height:69px}.cam .start{gap:10px;padding:12px}}
+.askb{display:flex;align-items:center;justify-content:center;gap:8px}.askb svg{width:36px;height:32px}#ask .fbox{position:relative}#askC{position:absolute;left:16px;top:-101px;width:116px;height:106px}#askL{flex:1;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-bottom:10px}.aska{background:#f3f3f0;border-radius:4px 16px 16px 16px;padding:12px 14px;max-width:92%;line-height:1.5}.aska p{margin:0 0 6px}.aska p:last-child{margin:0}.aska ul{margin:4px 0;padding-left:20px;list-style:disc;overflow:visible}.aska li{border:0!important}.askq{background:#17181a;color:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:85%;align-self:flex-end;overflow-wrap:anywhere}.askc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.askc button{min-height:44px;padding:8px 14px;border-radius:22px;background:#fff;font-size:15px;text-align:left}#askF{display:flex;gap:8px;padding:0 0 12px;flex:none}#askF input{flex:1;min-width:0;margin:0}#askF button{flex:none}
+.aexp{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#fff6cf}.aexp[hidden]{display:none}.aexp label{display:block;font-weight:600;margin-bottom:6px}.aexp input{background:#fff;font-size:17px;-webkit-appearance:none;appearance:none}.aexp small{display:block;margin-top:8px}.aexp .askc button[aria-pressed=true]{background:#17181a;color:#fff}.axh{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#f3f3f0}.axh.bad{background:#fdf0f2}
 </style>
 </head>
 <body>
@@ -137,6 +139,7 @@ main>.card:first-child{display:grid;grid-template-columns:minmax(0,1fr);gap:10px
   <div class="start" id="start"><div class="stc"><svg id="stC" viewBox="14 14 136 118" aria-hidden="true"><g></g></svg><button id="go">Start camera</button></div><p>Point at a label&rsquo;s barcode or QR code and hold steady until the ring fills. To scan the same item again, move off it, then back.</p></div></div>
  <div class="tally" id="tally"><svg id="napC" aria-hidden="true"><g></g></svg><span id="tallyW" role="status"></span><span id="tallyT">No scans yet this session</span><span class="n" id="tallyN">0</span></div>
  <button id="fndOpen" class="fndb">Label won&rsquo;t scan? Find it by name</button>
+ <button id="askOpen" class="fndb askb"><svg viewBox="42 24 88 78" aria-hidden="true"><g></g></svg>Questions? Ask Stat</button>
  <div class="card" id="binEnd" hidden><label class="nxt" id="bXw"><input id="bX" type="checkbox" checked><span>Go to the next bin after each scan</span></label><label class="nxt" id="bCw"><input id="bC" type="checkbox"><span>Count each one too</span></label><button id="bDone">Done assigning</button></div>
  <div class="card" id="dueCard" hidden><h2 id="dueH"></h2><ul class="dueL" id="dueL"></ul><button id="dueM" hidden></button></div>
  <div class="card" id="cntEnd" hidden><button id="cDone">Done counting</button></div>
@@ -152,6 +155,7 @@ main>.card:first-child{display:grid;grid-template-columns:minmax(0,1fr);gap:10px
   <div class="chips"><button data-q="1">1</button><button data-q="2">2</button><button data-q="5">5</button><button data-q="10">10</button></div>
   <p id="aSw" class="sw" role="status" hidden></p><p id="aRe" hidden></p>
   <div id="aOrd" class="ord" hidden><p id="aOrdT"></p><div class="seg" role="group" aria-labelledby="aOrdT"><button data-od="1">New delivery</button><button data-od="0">Putting it back</button></div></div>
+  <div id="aExp" class="aexp" hidden><label for="aX">Expiration date</label><input id="aX" type="date" min="2020-01-01" max="2099-12-31"><div id="aXc" class="askc"></div><small id="aXs"></small></div><p id="aXh" class="axh" hidden></p>
   <div id="aChg" aria-live="polite"></div>
   <div class="acts"><button id="aNo">Cancel</button><button class="go" id="aGo">Submit</button></div>
  </div></div>
@@ -172,6 +176,9 @@ main>.card:first-child{display:grid;grid-template-columns:minmax(0,1fr);gap:10px
  </div></div>
  <div class="sheet" id="fnd" hidden><div class="sbox fbox" role="dialog" aria-modal="true" aria-labelledby="fH"><div class="fh"><h2 id="fH">Find an item</h2><button id="fNo">Close</button></div>
   <input id="fQ" type="search" placeholder="Name or barcode number" aria-label="Name or barcode number" autocomplete="off" autocapitalize="off" spellcheck="false"><ul id="fL"></ul><p class="sub" id="fM"></p></div></div>
+ <div class="sheet" id="ask" hidden><div class="sbox fbox" role="dialog" aria-modal="true" aria-labelledby="qH"><div class="fh"><svg id="askC" viewBox="8 6 140 128" aria-hidden="true"><g></g></svg><h2 id="qH">Ask Stat</h2><button id="askNo">Close</button></div>
+  <form id="askF"><input id="askQ" autocomplete="off" maxlength="200" enterkeyhint="send" placeholder="Type your question" aria-label="Your question"><button class="pri">Ask</button></form>
+  <div id="askL" role="log" aria-live="polite"></div></div></div>
  <div class="card" id="appBox" hidden><h2>Main inventory</h2>
   <div id="appPin" class="pinr"><p class="sub">Cadre only. Needs a signal.</p><label class="lb">Cadre PIN<input id="aPin" type="password" inputmode="numeric" autocomplete="off"></label><button id="aLog" class="pri">Continue</button></div>
   <div id="appSet" hidden><a id="appLink" class="abtn" target="_blank" rel="noopener">Open the inventory</a><p class="sub">Opens without asking for the PIN again.</p>
@@ -235,11 +242,11 @@ function call(body){var ac=window.AbortController?new AbortController():null,t=s
 function sync(t,bad){var e=$('#sync');e.textContent=t;e.className='sync'+(bad?' bad':/wait|Conn/.test(t)?' wait1':'')}
 /* ---------- item list, with a copy kept on the phone ----------
    r0/d0 = numbers from the sheet; r/d = those numbers plus the scans still waiting on this phone */
-var VER=15,once=false,listAt=0,gen=0;
+var VER=17,once=false,listAt=0,gen=0;
 function setItems(l){items={};ALT={};l.forEach(function(i){if(i.r0==null){i.r0=i.r;i.d0=i.d}items[i.b]=i;var n=normC(i.b);if(!ALT[n])ALT[n]={b:i.b,m:1};(i.x||[]).forEach(function(a){ALT[normC(a[0])]={b:i.b,m:Math.max(1,+a[1]||1)}})});Object.keys(items).forEach(recount)}
 function keepItems(){try{localStorage.setItem('ccattItems',JSON.stringify({at:listAt,once:once,cnt:cntDays,l:Object.keys(items).map(function(k){return items[k]})}))}catch(e){}}
 function hhmm(t){var d=new Date(t),o={hour:'numeric',minute:'2-digit'};if(d.toDateString()!==new Date().toDateString()){o.month='short';o.day='numeric'}return d.toLocaleString([],o)}
-function loadItems(quiet){var g=gen;return call({action:'items',v:VER}).then(function(d){once=!!d.once;online=true;room=d.room||null;multi=!!d.multi;cntDays=+d.cnt||0;binReady();if(g!==gen){pill();return}listAt=Date.now();setItems(d.items);keepItems();pill();if(cntOn)dueUi()})
+function loadItems(quiet){var g=gen;return call({action:'items',v:VER}).then(function(d){once=!!d.once;online=true;room=d.room||null;multi=!!d.multi;expOn=!!d.exp;cntDays=+d.cnt||0;binReady();if(g!==gen){pill();return}listAt=Date.now();setItems(d.items);keepItems();sayIs(d.say||[]);setTimeout(missSend,50);try{localStorage.setItem('ccattExp',expOn?'1':'')}catch(e){}pill();if(cntOn)dueUi()})
  .catch(function(e){online=false;pill();if(quiet)return;if(listAt)show('undo','No signal','Using the item list from '+hhmm(listAt)+(once?'. Keep scanning: scans wait on this phone and send when the signal is back.':'.'));else show('err','Can’t reach the Google Sheet',esc(e.message)+'. Check the signal and reload.')})}
 
 /* ---------- scans waiting to send ----------
@@ -270,7 +277,7 @@ $('#waitL').addEventListener('click',function(ev){var t=ev.target,id=t.dataset.a
  if(t.dataset.drop){if(!confirm('Remove this without saving it to the sheet?'))return;qDel(id)}else qSet(id,function(x){delete x.err;x.tries=0});
  recount(e.b);pill();pump()});
 $('#sendNow').onclick=function(){pump()};
-function body(e){var o={id:e.id,by:e.by,at:e.at,wait:Math.max(0,Date.now()-e.at)};if(e.k==='undo'){o.action='undo';o.a=e.a;if(e.a.t)o.a=Object.assign({},e.a,{ago:Math.max(1,Date.now()-e.a.t)})}else if(e.k==='xfer'){o.action='transfer';o.list=[{barcode:e.b,qty:e.qty}];o.from=e.from;o.to=e.to}else{o.action='scan';o.barcode=e.b;o.mode=e.mode;o.area=e.area;o.qty=e.qty;if(e.order)o.order=true}return o}
+function body(e){var o={id:e.id,by:e.by,at:e.at,wait:Math.max(0,Date.now()-e.at)};if(e.k==='undo'){o.action='undo';o.a=e.a;if(e.a.t)o.a=Object.assign({},e.a,{ago:Math.max(1,Date.now()-e.a.t)})}else if(e.k==='xfer'){o.action='transfer';o.list=[{barcode:e.b,qty:e.qty}];o.from=e.from;o.to=e.to}else{o.action='scan';o.barcode=e.b;o.mode=e.mode;o.area=e.area;o.qty=e.qty;if(e.order)o.order=true;if(e.exp)o.exp=e.exp}return o}
 function settle(e,err,r){var w=waiters[e.id];if(!w)return false;delete waiters[e.id];w(err,r);return true}
 function noSignal(err){online=false;backlog=true;Object.keys(waiters).forEach(function(id){settle({id:id},err)});pill()}
 /* sends the oldest waiting scan, then the next, one at a time so they reach the sheet in order */
@@ -293,7 +300,7 @@ function refused(e,err,final){var n=(e.tries||0)+1,now=qFind(e.id);
  else{qSet(e.id,function(x){x.err=err.message});recount(e.b);beep(false);show('err','Not saved: '+esc(e.n),esc(err.message)+'. See the list below.')}
  pill();pump()}
 function saved(e,x){if(napS&&napS!=='done')napN++;var now=qFind(e.id)||e,n=e.k==='xfer'?x.moved:e.k==='undo'?x.qty:Math.abs(x.after-x.before);
- var act=e.k==='undo'||!(n>0)||x.early?null:e.k==='xfer'?{kind:'xfer',t:e.at,barcode:x.item.barcode,from:e.from,to:e.to,qty:n}:{kind:'scan',t:e.at,barcode:x.item.barcode,area:e.area,mode:e.mode,short:!!x.short,qty:n,ord:x.ord?x.ord.id:undefined};
+ var act=e.k==='undo'||!(n>0)||x.early?null:e.k==='xfer'?{kind:'xfer',t:e.at,barcode:x.item.barcode,from:e.from,to:e.to,qty:n,ex:x.ex}:{kind:'scan',t:e.at,barcode:x.item.barcode,area:e.area,mode:e.mode,short:!!x.short,qty:n,ord:x.ord?x.ord.id:undefined,ex:x.ex};
  if(now.back&&act)qPut(qGet().map(function(y){return y.id===e.id?{id:e.id+'-u',k:'undo',b:act.barcode,n:e.n,a:act,by:e.by,at:Date.now()}:y}));else qDel(e.id);
  upd(x.item);if(lastAct&&lastAct.q===e.id)lastAct=act;if(sess[e.id])keepAct(e,act);
  if(!settle(e,null,x)&&e.k!=='undo'&&n<e.qty)hist('<b>CHECK</b>&nbsp;'+esc(e.n)+': only '+n+' of '+e.qty+(e.k==='xfer'?' could be moved':' were there')+'. Cadre will count the bin.');
@@ -433,7 +440,33 @@ const Puss = (() => {
     if (Math.abs(s0.to - f) > 1e-6) { const x = at(now)[0]; spot[key] = { from: x, to: f, t: now, ms: Math.min(2600, Math.max(700, Math.abs(f - x) * w / 75 * 1000)) }; } else if (at(now)[1] >= 1) { halt(g); return rest(); } else if (g.trip === key && g.firstChild) return;
     g.trip = key; run(g, () => { const [x, q] = at(performance.now()); if (q >= 1) { g.trip = ''; rest(); return false; } put(x, '', spot[key].to < spot[key].from); return walk(Math.abs(x - spot[key].from) * w / 58); });
   };
-  return { nap, walk, sit, run, halt, still, strip, trip };
+  /* wired: fur on end, eyes too wide. Sits on the edge of the Ask box. t in seconds */
+  const spikes = (pts, h, w) => { let d = ''; pts.forEach((p, i) => { const q = pts[i + 1]; if (!q) return; const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, k = h * (.65 + .35 * Math.sin(i * 2.4 + 1)) + w * Math.sin(i * 1.9), lean = (i % 3 - 1) * 1.6; d += (i ? 'L' : 'M') + n(p[0]) + ' ' + n(p[1]) + 'L' + n((p[0] + q[0]) / 2 + dy / l * k + lean) + ' ' + n((p[1] + q[1]) / 2 - dx / l * k); }); const e = pts[pts.length - 1]; return d + `L${n(e[0])} ${n(e[1])}Z`; };
+  const ringPts = (cx, cy, rx, ry, m, a0 = 0) => Array.from({ length: m + 1 }, (_, i) => { const a = a0 + i / m * Math.PI * 2; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
+  const fraz = (t) => {
+    const s = t || 0, c = s % 4.2, jolt = c > 3.3 && c < 3.75 ? Math.sin(s * 62) : 0, buzz = Math.sin(s * 31) * .25 + jolt * 1.5, up = Math.abs(jolt) * 1.6;
+    const fur = spikes(ringPts(0, 0, 24.5, 19.5, 23, .1), 6.4, jolt), tuft = '<path d="M-10 -17L-13 -29L-5.500 -22L-4 -35L1.500 -23L8 -33L7 -21L14 -27L11 -15Z"/>', hd = `transform="translate(${n(82 + buzz)} ${n(56 - up)}) rotate(${n(-7 + jolt * 3 + Math.sin(s * 1.6) * 1.5)})"`;
+    const body = [[-32, 0], [-36, -12], [-33, -25], [-27, -37], [-20, -48], [-12, -56], [0, -60], [12, -56], [20, -48], [25, -36], [28, -24], [29, -12], [27, 0]], coat = spikes(body, 5.4, jolt * .8);
+    const tl = Array.from({ length: 9 }, (_, i) => { const u = i / 8; return [52 - 27 * Math.sin(u * 1.7) - u * 3, 121 - u * 66 + Math.sin(s * 9 - i * .7) * u * 1.4]; }), side = (z) => tl.map((p, i) => { const w = z * (5 + 4.5 * Math.sin(i / 8 * Math.PI)); return [p[0] + w, p[1]]; }), tail = spikes([...side(-1), [tl[8][0], tl[8][1] - 9], ...side(1).reverse()], 5, jolt);
+    const ears2 = `<path transform="rotate(${n(-13 + jolt * 5)} -14 -13)" d="M-23 -4Q-25 -24 -21.500 -33Q-20.500 -36 -17.500 -33.500L-3 -17Z"/><path transform="rotate(${n(24 - jolt * 7)} 14 -13)" d="M23 -4Q25 -24 21.500 -33Q20.500 -36 17.500 -33.500L3 -17Z"/>`, inner = `<path transform="rotate(${n(-13 + jolt * 5)} -14 -13)" d="M-19.500 -14Q-20.500 -23 -19 -28L-10 -17.500Z"/><path transform="rotate(${n(24 - jolt * 7)} 14 -13)" d="M19.500 -14Q20.500 -23 19 -28L10 -17.500Z"/>`;
+    const shut = c > 1.5 && c < 1.62, dart = [0, 1.1, -1.2, .3][Math.floor(s * 1.3) % 4], eye = (x, r, p, k) => shut && k ? `<path d="M${x - 7} 1Q${x} 5 ${x + 7} 1" fill="none" stroke="#ffdf06" stroke-width="2.600" stroke-linecap="round"/>` : `<circle cx="${x}" cy="-.5" r="${r}" fill="#ffdf06"/><circle cx="${x}" cy="-.5" r="${r - 1.7}" fill="none" stroke="#e0a800" stroke-width="1"/><circle cx="${n(x + dart + buzz * .3)}" cy="${n(-.5 + dart * .4)}" r="${p}" fill="#0b0b0c"/><circle cx="${n(x + dart - 1.1)}" cy="-2" r=".9" fill="#fff"/>`;
+    const wh = 'M-15 9L-23 5L-31 8M-15 12L-22 15L-29 12L-33 16M15 9L22 4L31 5M15 12L23 13L27 18L33 15', grin = 'M-8.500 12.500L-5.700 15.300L-2.900 12.700L0 15.500L2.900 12.700L5.700 15.300L8.500 12.500', paw = (x) => `<rect x="${x}" y="116" width="15" height="16.500" rx="7.200"/>`;
+    return both((r) => `<g ${paint(r)}><path d="${tail}"/><path transform="translate(80 126)" d="${coat}"/>${paw(63)}${paw(85)}</g>`) + `<path d="M68 131v-4M73 131v-4M90 131v-4M95 131v-4" stroke="#55555c" stroke-width="1.500" stroke-linecap="round"/><path d="M70 104l4 -6l3 6l4 -7l3 7l4 -6" fill="none" stroke="${LINE}" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/>` +
+      both((r) => `<g ${hd}><g ${paint(r)}>${ears2}${tuft}<path d="${fur}"/></g></g>`) + `<g ${hd}><g fill="#e4484c" opacity=".8">${inner}</g>${eye(-10.8, 9.2, 2.1, 0)}${eye(11, 7.2, 1.6, 1)}<path d="M-2.600 8.500H2.600L0 11.300Z" fill="#e4484c" stroke="#e4484c" stroke-linejoin="round"/><path d="${grin}" fill="none" stroke="#c9cbd0" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/><path d="${wh}" fill="none" stroke="#8b8d93" stroke-width="1.200" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  };
+  /* how he got that way: sits there with the defib pads on, gets the shock meant for someone else, and stays wired */
+  const ZAP = 1.35, OFF = 2.05, pad = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-7.500" y="-5.500" width="15" height="11" rx="3" fill="#fff" stroke="#c9cbd0" stroke-width=".8"/><path d="M0 2.800C-4.500 -.5 -2.200 -3.400 0 -1.300C2.200 -3.400 4.500 -.5 0 2.800Z" fill="#c8102e"/></g>`;
+  const zap = (t) => {
+    if (t == null || t > 5) return fraz(t);
+    const on = t > ZAP && t < OFF, q = Math.max(0, t - ZAP), gone = t > 4.2 ? Math.max(0, 1 - (t - 4.2) / .6) : 1, j = on ? Math.sin(t * 70) * 2.2 : 0, hop = on ? Math.sin(Math.PI * q / (OFF - ZAP)) * 9 : 0;
+    const cat = t < ZAP ? sit(2.9, .3 + t * .2) : `<g transform="translate(${n(j)} ${n(-hop)})">${fraz(on ? 3.4 + (t % .3) : t)}</g>`;
+    const lit = t > .75 && t < ZAP ? '#ffdf06' : on ? '#fff' : '#1d9a55', box = `<g opacity="${n(gone)}"><path d="M71 ${n(101 - hop)}C74 122 106 116 120 112M93 ${n(110 - hop)}C100 120 110 120 120 118" fill="none" stroke="#fff" stroke-width="3.400"/><path d="M71 ${n(101 - hop)}C74 122 106 116 120 112M93 ${n(110 - hop)}C100 120 110 120 120 118" fill="none" stroke="#6b6d74" stroke-width="1.500"/><rect x="118" y="103" width="27" height="25" rx="4" fill="#f6c800" stroke="#fff" stroke-width="1.800"/><rect x="121" y="106" width="21" height="10" rx="1.800" fill="#17181a"/><path d="${on || t < ZAP ? 'M122.500 111h4l1.700 -3.500l2.400 6.500l1.800 -3h7.600' : 'M122.500 111h4.500l1.200 -2l1.500 3.500l1.300 -1.500h8.500'}" fill="none" stroke="#5fd38d" stroke-width="1.200" stroke-linejoin="round"/><circle cx="131.500" cy="122" r="3.300" fill="${lit}" stroke="#17181a" stroke-width="1"/></g>`;
+    const pads = `<g opacity="${n(gone)}" transform="translate(${n(j)} ${n(-hop)})">${pad(71, 98, -14)}${pad(93, 107, 12)}</g>`;
+    const bolt = (x, y, r, s) => `<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M2 -12L-6 2H-1L-3 12L6 -3H1Z" fill="#ffdf06" stroke="#fff" stroke-width="1.600" stroke-linejoin="round"/>`, k = Math.floor(q / .17) % 2, bolts = on ? (k ? bolt(44, 36, -30, 1) + bolt(122, 48, 28, 1.1) + bolt(36, 74, -60, .8) : bolt(50, 24, -12, .9) + bolt(118, 28, 20, .9) + bolt(124, 78, 60, .9)) : '';
+    const smoke = t >= OFF && t < 4.6 ? [0, 1, 2].map((i) => { const p = ((t - OFF) * .55 + i / 3) % 1; return `<circle cx="${n(74 + i * 9 + Math.sin(p * 7 + i) * 4)}" cy="${n(28 - p * 20)}" r="${n(2 + p * 4)}" fill="#cfd0d4" opacity="${n(Math.sin(Math.PI * p) * .75)}"/>`; }).join('') : '';
+    return (on ? '<circle cx="80" cy="76" r="52" fill="#ffdf06" opacity=".28"/>' : '') + cat + box + pads + bolts + smoke;
+  };
+  return { nap, walk, fraz, zap, sit, run, halt, still, strip, trip };
 })();
 /* on the start button until the camera is on */
 function catStart(){var g=$('#stC g');$('#stC').style.visibility='';Puss.run(g,function(t){return $('#start').hidden?false:Puss.sit(2.9,t||0)})}
@@ -469,7 +502,7 @@ function show(kind,title,sub,undo){if(sub!=='saving…')pop(kind,title,sub,undo)
  if(undo)$('#undoBtn').onclick=doUndo}
 function byU(i){return i.u?'<b class="byu">Count by the '+esc(i.u)+'</b>':''}
 function sites(i,at,was){return (at?'':byU(i))+['Ridgeway','Darrio'].map(function(a){var q=a==='Ridgeway'?i.r:i.d,p=a==='Ridgeway'?i.pr:i.pd;return '<span class="si">'+esc(a)+' '+(a===at&&was!=null&&was!==q?'<span class="cg">'+was+' &rarr; '+q+'</span>':q)+(p?' of '+p:'')+(p&&q<p?' <span class="low">(low)</span>':'')+'</span>'}).join(' ')}
-function upd(it){var i=items[it.barcode]||{b:it.barcode};i.n=it.common||it.name;if('per' in it)i.u=it.per;if('coming' in it)i.o=it.coming;if('rwMore' in it){i.sr=binName({shelf:it.rwShelf,bin:it.rwBin,more:it.rwMore});i.sd=binName({shelf:it.dShelf,bin:it.dBin,more:it.dMore})}i.r0=it.qty.Ridgeway;i.d0=it.qty.Darrio;i.pr=it.par.Ridgeway;i.pd=it.par.Darrio;if(it.counted){i.cr=it.counted.Ridgeway;i.cd=it.counted.Darrio;i.fr=it.check.Ridgeway;i.fd=it.check.Darrio}items[it.barcode]=i;recount(it.barcode);return i}
+function upd(it){var i=items[it.barcode]||{b:it.barcode};i.n=it.common||it.name;if('per' in it)i.u=it.per;if('coming' in it)i.o=it.coming;i.e=it.ex;if('rwMore' in it){i.sr=binName({shelf:it.rwShelf,bin:it.rwBin,more:it.rwMore});i.sd=binName({shelf:it.dShelf,bin:it.dBin,more:it.dMore})}i.r0=it.qty.Ridgeway;i.d0=it.qty.Darrio;i.pr=it.par.Ridgeway;i.pd=it.par.Darrio;if(it.counted){i.cr=it.counted.Ridgeway;i.cd=it.counted.Darrio;i.fr=it.check.Ridgeway;i.fd=it.check.Darrio}items[it.barcode]=i;recount(it.barcode);return i}
 /* what this phone did since the page opened, so any of it can be undone, not only the last scan */
 var sess={};
 function keepAct(e,a){if(!a){sessOff(e.id);return}sess[e.id]={a:a,b:e.b,n:e.n,m:e.k==='xfer'?'xfer':e.mode,at:e.k==='xfer'?e.from:e.area,q:e.k==='xfer'&&a.qty||e.qty,t:e.at}}
@@ -517,13 +550,28 @@ var lastSeen=0,pauseUntil=0;
 var HOLD=1000,GAP=600,hold=null;
 function startRing(){var r=$('#ret'),fg=r.querySelector('.fg');r.classList.remove('hold');void fg.getBoundingClientRect();r.style.setProperty('--hold',HOLD+'ms');r.classList.add('hold');$('#hint').textContent='Hold steady\u2026';$('#hint').style.opacity=1}
 function stopRing(){$('#ret').classList.remove('hold')}
-function onCode(raw,box,st){var code=codeFrom(raw),now=Date.now();st=st||siteOf(raw);if(!code)return;
+function onCode(raw,box,st){var code=codeFrom(raw),now=Date.now();gsX=gs1Exp(raw);st=st||siteOf(raw);if(!code)return;
  if(code===lastCode){var away=now-lastSeen>1500;lastSeen=now;if(!away)return;lastCode=''}
  if(busy||now<pauseUntil)return;
  if(!hold||hold.code!==code){hold={code:code,t0:now,last:now,s:st};lockOn(box);startRing();return}
  hold.last=now;hold.s=hold.s||st;lockOn(box);
  if(now-hold.t0>=HOLD){st=hold.s;hold=null;stopRing();$('#hint').style.opacity=0;lastCode=code;lastSeen=now;lastAt=now;pauseUntil=now+1500;flash();handle(code,st)}}
 setInterval(function(){if(hold&&Date.now()-hold.last>GAP){hold=null;if(!busy)retReset();else stopRing()}},100);
+var gs1Exp = (raw) => {
+  let s = String(raw || '').trim().replace(/^\][A-Za-z]\d/, ''), v = ''; const p = /\(17\)(\d{6})/.exec(s);
+  if (p) v = p[1]; else if (/^01\d{14}/.test(s)) { const FX = { '01': 14, '02': 14, 11: 6, 12: 6, 13: 6, 15: 6, 16: 6, 17: 6, 20: 2 }; while (s.length > 2) { const a = s.slice(0, 2), n = FX[a]; if (n) { if (a === '17') { v = s.slice(2, 8); break; } s = s.slice(2 + n).replace(/^\u001d/, ''); } else if (/^(10|21)$/.test(a) && s.includes('\u001d')) s = s.slice(s.indexOf('\u001d') + 1); else break; } }
+  if (!/^\d{6}$/.test(v)) return ''; const y = 2000 + +v.slice(0, 2), m = +v.slice(2, 4), l = new Date(y, m, 0).getDate(), d = +v.slice(4) || l; return m >= 1 && m <= 12 && d <= l ? `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` : '';
+};
+var expOn=false,gsX='';
+function xDay(d){return new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))}
+function xT(d){return xDay(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
+function xLeft(d){return Math.round((xDay(d)-new Date().setHours(0,0,0,0))/864e5)}
+function xLots(i,s){return expOn&&i&&i.e&&!i.e.v?(s==='Ridgeway'?i.e.r:i.e.d)||[]:[]}
+function xAsk(it){return expOn&&it&&mode==='in'&&!(it.e&&it.e.v)}
+function xDate(){var v=$('#aX').value;return xAsk(items[pending])&&/^20\d\d-\d\d-\d\d$/.test(v)?v:''}
+function xUi(){var it=items[pending],a=xAsk(it),h=$('#aXh'),l=it&&mode!=='in'?xLots(it,mode==='xfer'?from:area):[];$('#aExp').hidden=!a;h.hidden=true;
+ if(a){var s={};xLots(it,'Ridgeway').concat(xLots(it,'Darrio')).forEach(function(x){if(xLeft(x[0])>=0)s[x[0]]=1});$('#aXc').innerHTML=Object.keys(s).sort().slice(0,4).map(function(d){return'<button type="button" data-x="'+d+'" aria-pressed="'+($('#aX').value===d)+'">'+xT(d)+'</button>'}).join('');var v=xDate(),n=v?xLeft(v):999;$('#aXs').className=n<0?'why2':'';$('#aXs').textContent=n<0?'That date has passed. Check the package.':'Leave it blank if you don\u2019t know.'}
+ else if(l.length){var old=l.filter(function(x){return xLeft(x[0])<0}).reduce(function(t,x){return t+x[1]},0),f=l.filter(function(x){return xLeft(x[0])>=0})[0];h.hidden=false;h.className='axh'+(old?' bad':'');h.innerHTML=(old?'<b>'+old+' here expired.</b> Don\u2019t use those. ':'')+(f?'Take the ones that expire <b>'+xT(f[0])+'</b> first.':'')}}
 var pending=null;
 function verbFor(m,q){return (m==='out'?'Take out ':m==='xfer'?'Move ':'Put in ')+q+(m==='xfer'?' '+from+' → '+other(from):' at '+area)}
 function onHand(it,a){return a==='Ridgeway'?it.r:it.d}
@@ -534,7 +582,7 @@ $$('[data-od]').forEach(function(b){b.onclick=function(){fromO=b.dataset.od==='1
 var bigY='',bigT=0;
 /* 20 or more, or more than twice the par. One scan of a box barcode is never a typing slip */
 function bigN(it,q,n){var p=it?(mode==='xfer'?from:area)==='Ridgeway'?it.pr:it.pd:0;return q>1&&(n>=20||p>0&&n>2*p&&n>=6)}
-function amtLabel(){bigY='';var q=Math.max(1,parseInt($('#aQ').value)||1),it=items[pending],n=q*curMult,at=mode==='xfer'?from:area,h=it?onHand(it,at):0,g=$('#aGo'),no=over(it,n);
+function amtLabel(){bigY='';xUi();var q=Math.max(1,parseInt($('#aQ').value)||1),it=items[pending],n=q*curMult,at=mode==='xfer'?from:area,h=it?onHand(it,at):0,g=$('#aGo'),no=over(it,n);
  g.className='go '+mode;g.textContent=verbFor(mode,q);var io=isOrd();$('#aOrd').hidden=!io;if(io)$('#aOrdT').textContent=it.o+' on order. What are you putting in?';$$('[data-od]').forEach(function(b){var y=fromO===(b.dataset.od==='1');b.classList.toggle('on',y);b.setAttribute('aria-pressed',y)});g.disabled=io&&fromO===null;if(g.disabled)g.textContent='Pick one above';
  $('#aChg').innerHTML=!it?'':no?'<div class="chg off"><b>The app shows only '+h+' at '+esc(at)+'</b><small>'+(mode==='xfer'?'The app moves '+h+', and cadre will count this bin at both sites.':'You can still take '+n+'. The app '+(h?'goes to':'stays at')+' 0 and cadre will count this bin.')+'</small></div>':step(at,h,mode==='in'?h+n:h-n)+(mode==='xfer'?step(other(from),onHand(it,other(from)),onHand(it,other(from))+n):'')}
 function sheetUi(){$$('.m2 button').forEach(function(b){b.classList.toggle('on',b.dataset.m2===mode)});$$('.a2 button').forEach(function(b){b.classList.toggle('on',b.dataset.a2===area)});
@@ -543,17 +591,17 @@ function sheetUi(){$$('.m2 button').forEach(function(b){b.classList.toggle('on',
 $$('.m2 button').forEach(function(b){b.onclick=function(){mode=b.dataset.m2;ui();sheetUi()}});
 $$('.a2 button').forEach(function(b){b.onclick=function(){area=b.dataset.a2;ui();sheetUi()}});
 $('#swap2').onclick=function(){from=other(from);ui();sheetUi()};
-function openAmt(code,n){var it=items[code];busy=true;pending=code;fromO=null;
+function openAmt(code,n){var it=items[code];busy=true;pending=code;fromO=null;$('#aX').value=gsX;gsX='';
  $('#aName').textContent=it?it.n:code;$('#aSites').innerHTML=(it?sites(it):'')+(curMult>1?'<br><b>Box barcode: each counts as '+curMult+'</b>':'');
  $('#aQ').value=n||1;sheetUi();$('#aSw').hidden=!swAt;$('#aSw').textContent='This label is for '+swAt+', so the site is now '+swAt+'.';swAt='';$('#amt').hidden=false;beep(true);
  if(online&&Date.now()-listAt>15000)loadItems(true).then(function(){if(pending===code){if(items[code])$('#aSites').innerHTML=sites(items[code])+(curMult>1?'<br><b>Box barcode: each counts as '+curMult+'</b>':'');amtLabel()}})}
 function closeAmt(){$('#amt').hidden=true;pending=null;busy=false}
-$('#aQ').addEventListener('input',amtLabel);
+$('#aQ').addEventListener('input',amtLabel);$('#aX').addEventListener('input',xUi);$('#aXc').addEventListener('click',function(e){var b=e.target.closest('button');if(b){$('#aX').value=$('#aX').value===b.dataset.x?'':b.dataset.x;xUi()}});
 $('#aM').onclick=function(){$('#aQ').value=Math.max(1,(+$('#aQ').value||1)-1);amtLabel()};
 $('#aP').onclick=function(){$('#aQ').value=(+$('#aQ').value||1)+1;amtLabel()};
 $$('.chips button').forEach(function(b){b.onclick=function(){$('#aQ').value=b.dataset.q;amtLabel()}});
 $('#aNo').onclick=function(){var c=pending;closeAmt();retReset();lastCode='';show('undo','Canceled',esc(items[c]?items[c].n:c)+' was not saved.')};
-$('#aGo').onclick=function(){var c=pending,q=Math.max(1,parseInt($('#aQ').value)||1)*curMult,o=isOrd()&&fromO===true;if(isOrd()&&fromO===null)return;if(bigN(items[c],q/curMult,q)&&bigY!==mode+q){bigY=mode+q;bigT=Date.now();beep(false);$('#aGo').textContent='Yes, '+q;$('#aChg').innerHTML='<div class="chg off big1" role="alert"><b>'+esc(verbFor(mode,q))+'?</b><small>That is more than usual. Check the number, then tap Yes.</small></div>';return}if(bigY&&Date.now()-bigT<600)return;$('#amt').hidden=true;pending=null;busy=false;saveScan(c,q,true,o)};
+$('#aGo').onclick=function(){var c=pending,q=Math.max(1,parseInt($('#aQ').value)||1)*curMult,o=isOrd()&&fromO===true;if(isOrd()&&fromO===null)return;if(bigN(items[c],q/curMult,q)&&bigY!==mode+q){bigY=mode+q;bigT=Date.now();beep(false);$('#aGo').textContent='Yes, '+q;$('#aChg').innerHTML='<div class="chg off big1" role="alert"><b>'+esc(verbFor(mode,q))+'?</b><small>That is more than usual. Check the number, then tap Yes.</small></div>';return}if(bigY&&Date.now()-bigT<600)return;var xd=xDate();$('#amt').hidden=true;pending=null;busy=false;saveScan(c,q,true,o,xd)};
 $('#lM').onclick=function(){$('#lQ').value=Math.max(1,(+$('#lQ').value||1)-1)};
 $('#lP').onclick=function(){$('#lQ').value=(+$('#lQ').value||0)+1};
 $$('[data-l]').forEach(function(b){b.onclick=function(){$('#lQ').value=b.dataset.l}});
@@ -579,23 +627,23 @@ function handle(code,st){var who=($('#who').value||'').trim();
  if(Object.keys(items).length&&!it){beep(false);retDone(false);show('err','Unknown barcode',esc(code)+' isn’t in the list'+(online?'':' from '+hhmm(listAt)+' on this phone')+'.<div class="bt2"><button class="fnB">Find it by name</button><button class="lnkB">Course-Ops: link it</button></div>');var uc=code;$$('.fnB').forEach(function(b){b.onclick=function(){$('#fndOpen').onclick()}});$$('.lnkB').forEach(function(b){b.onclick=function(){linkStart(uc)}});return}
  swAt='';if(st&&it&&st!==(mode==='xfer'?from:area)){swAt=st;if(mode==='xfer')from=st;else area=st;ui()}
  $('#ret').className='ret lock done';busy=true;
- setTimeout(function(){busy=false;var n=Math.max(1,parseInt($('#qty').value)||1);if(ask||mode==='in'&&it&&it.o>0)openAmt(code,ask?1:n);else saveScan(code,n*curMult)},swAt&&!ask?1100:650);if(swAt){$('#hint').textContent='This label is for '+swAt+'. Switched to '+swAt;$('#hint').style.opacity=1}}
+ setTimeout(function(){busy=false;var n=Math.max(1,parseInt($('#qty').value)||1);if(ask||mode==='in'&&it&&it.o>0||xAsk(it))openAmt(code,ask?1:n);else saveScan(code,n*curMult)},swAt&&!ask?1100:650);if(swAt){$('#hint').textContent='This label is for '+swAt+'. Switched to '+swAt;$('#hint').style.opacity=1}}
 var anyJob=null;function anyGo(){var j=anyJob;anyJob=null;Cat.stop();$('#pop').classList.remove('on');$$('.anyB').forEach(function(b){b.remove()});if(j)saveScan(j.c,j.q,true,j.o)}
 function bad(code,q,title,sub,b,o){beep(false);retDone(false);lastCode=code;lastSeen=Date.now();anyJob={c:code,q:q,o:o};show('err',title,sub+(b?'<br><button class="anyB">'+b+'</button>':''));$$('.anyB').forEach(function(b){b.onclick=anyGo})}
-function saveScan(code,q,force,ord){var who=($('#who').value||'').trim(),it=items[code],name=it?esc(it.n):esc(code);
+function saveScan(code,q,force,ord,xd){var who=($('#who').value||'').trim(),it=items[code],name=it?esc(it.n):esc(code);
  if(!force&&it&&q/curMult>50){bad(code,q,'Not saved: '+q+' is a lot',name+': '+(mode==='out'?'take out ':mode==='xfer'?'move ':'put in ')+q+'? Check the amount and scan again, or save it if it&rsquo;s right.','Yes, save '+q,ord);return}
  if(!force&&q>=20&&q<=50&&!confirm((mode==='out'?'Take out ':mode==='xfer'?'Move ':'Put in ')+q+' × '+(it?it.n:code)+'?')){retDone(false);show('err','Not saved','Canceled. Fix the quantity and scan again.');return}
  if(!stream)$('#last').scrollIntoView({block:'center'});
  busy=true;var m=mode,a=area,f=from,t=other(from),was=it?onHand(it,m==='xfer'?f:a):null,ba=function(x,y){return x==null?'':'<b>'+x+' &rarr; '+y+'</b>'};retBusy();show(m,name,'saving…');
- var e={id:newId(),k:m==='xfer'?'xfer':'scan',b:code,n:it?it.n:code,qty:q,by:who,at:Date.now()};if(m==='xfer'){e.from=f;e.to=t}else{e.mode=m;e.area=a;if(ord)e.order=true}
+ var e={id:newId(),k:m==='xfer'?'xfer':'scan',b:code,n:it?it.n:code,qty:q,by:who,at:Date.now()};if(m==='xfer'){e.from=f;e.to=t}else{e.mode=m;e.area=a;if(ord)e.order=true;if(xd&&m==='in')e.exp=xd}
  send(e,function(err,r){
   if(err&&err.net&&once){var i=items[code];beep(true);lastAct={q:e.id};keepAct(e,lastAct);retDone(true);
    show(m,'Kept on this phone: '+(i?esc(i.n):name)+' '+(m==='in'?'+':m==='out'?'−':'')+q+(m==='xfer'?' '+esc(f)+' → '+esc(t):' at '+esc(a)),ba(was,m==='in'?was+q:Math.max(0,was-q))+(i?sites(i)+'<br>':'')+(online&&navigator.onLine!==false?'Google is slow right now. It sends on its own.':'Sends when the signal is back.'),true);
    tally(m,q);hist(qText(e),e.id)}
   else if(err){beep(false);retDone(false);show('err','Not saved: '+name,esc(err.message)+(err.net?'. Check the signal and scan again.':'.'));lastCode=''}
-  else if(m==='xfer'){var i=items[r.item.barcode];beep(r.moved>0);lastAct=r.moved>0?{kind:'xfer',t:e.at,barcode:i.b,from:f,to:t,qty:r.moved}:null;keepAct(e,lastAct);
+  else if(m==='xfer'){var i=items[r.item.barcode];beep(r.moved>0);lastAct=r.moved>0?{kind:'xfer',t:e.at,barcode:i.b,from:f,to:t,qty:r.moved,ex:r.ex}:null;keepAct(e,lastAct);
    show(r.moved>0?'xfer':'err',esc(i.n)+' '+r.moved+' moved '+esc(f)+' → '+esc(t),sites(i)+(r.moved<r.want?'<br>The app had only '+r.moved+' at '+esc(f)+'. <b>Cadre will count both bins.</b>':''),r.moved>0);retDone(r.moved>0);if(r.moved>0){tally('xfer',r.moved);hist('<b>MOVE '+r.moved+'</b>&nbsp;'+esc(i.n),e.id)}}
-  else{var i=items[r.item.barcode],n=Math.abs(r.after-r.before);beep(true);lastAct=n>0?{kind:'scan',t:e.at,barcode:i.b,area:a,mode:m,short:!!r.short,qty:n,ord:r.ord?r.ord.id:undefined}:null;keepAct(e,r.early?null:lastAct);
+  else{var i=items[r.item.barcode],n=Math.abs(r.after-r.before);beep(true);lastAct=n>0?{kind:'scan',t:e.at,barcode:i.b,area:a,mode:m,short:!!r.short,qty:n,ord:r.ord?r.ord.id:undefined,ex:r.ex}:null;keepAct(e,r.early?null:lastAct);
    show(m,esc(i.n)+' '+(m==='in'?'+':'−')+(r.short?q:n)+' at '+esc(a),r.short?(r.before?'The app had '+r.before+', so it is now 0. ':'The app already had 0. ')+'<b>Cadre will count this bin.</b>':sites(i,a,r.before)+(r.ord?'<br><b>'+(i.o?i.o+' still on order':'Order complete')+'</b>':''),n>0);retDone(true);tally(m,r.short?q:n);hist('<b>'+(m==='in'?'IN +':'OUT −')+(r.short?q:n)+'</b>&nbsp;'+esc(i.n)+' · '+esc(a),e.id)}
   busy=false;if(!ask)$('#qty').value=1;pauseUntil=Date.now()+1200})}
 function doUndo(){var a=lastAct;if(!a)return;if(a.spot){binUndo(a);return}lastAct=null;var sid=sessOf(a),kept=sess[sid],li=sid&&sessLi(sid);if(sid){sessOff(sid);tally(kept.m,-kept.q)}if(li)li.classList.add('gone');if($('#undoBtn'))$('#undoBtn').disabled=true;
@@ -775,6 +823,173 @@ document.addEventListener('visibilitychange',function(){
  if(free&&mode!=='out'&&Date.now()-(P.t||0)>36e5){mode='out';ui()}
  if(qGet().length)pump();else if(Date.now()-listAt>60000)loadItems(true);
  if(camWas&&Date.now()-camWas<6e5&&$('#amt').hidden){camWas=0;start()}});
+/* ---------- the cat that answers questions. No outside service: it matches the question to written answers and looks up the list.
+   Shared by the app and the live scanner. items: [{id, n: name, o: official name, u: unit, w: on the way, r: {h: here, p: par, b: bins, k: kept, t: counted, f: flagged}, d: {...}}] ---------- */
+var Stat = (() => {
+  const E = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';'), SN = { r: 'Ridgeway', d: 'Darrio' };
+  const STOP = new Set('a an the is are was were be been am i im me my we us our you your it its this that these those of for to in on at by with from and or so as if do does did can could would should will may might there here have has had got get any some please hey hi hello stat cat tell show give not know want need like just about into up out off when what whats where wheres which who whos why how much many go use using app thanks thank morning afternoon evening'.split(' '));
+  const KEEP = { out: 1, off: 1, use: 1 };
+  const SYN = { cc: 'ml', sticker: 'label', tag: 'label', passcode: 'pin', password: 'pin', wifi: 'signal', internet: 'signal', offline: 'signal', service: 'signal', reception: 'signal', grab: 'take', took: 'take', taken: 'take', pull: 'take', remove: 'take', withdraw: 'take', checkout: 'take', return: 'put', transfer: 'move', buy: 'order', purchase: 'order', reorder: 'order', delivery: 'arrive', shipment: 'arrive', came: 'arrive', receive: 'arrive', receiv: 'arrive', broken: 'wrong', incorrect: 'wrong', error: 'wrong', fix: 'wrong', mistake: 'wrong', accident: 'wrong', accidentally: 'wrong', iphone: 'phone', android: 'phone', homescreen: 'home', delete: 'delete', erase: 'delete', create: 'add', new: 'new', bluetooth: 'handheld', usb: 'handheld', gun: 'handheld', location: 'spot', expire: 'expiration', expiry: 'expiration', expir: 'expiration', inventory: 'count', recount: 'count', cancel: 'undo', revert: 'undo', reverse: 'undo', minimum: 'par', site: 'site', excel: 'export', spreadsheet: 'sheet', csv: 'import', email: 'email', mail: 'email', printer: 'print', pic: 'photo', picture: 'photo', name: 'name', busted: 'wrong', messed: 'wrong', screwed: 'wrong', forgot: 'forgot', forget: 'forgot', lost: 'forgot' };
+  const end = (s) => s.length > 3 ? s.replace(/(ie|y)$/, 'i').replace(/([^e])e$/, '$1') : s;
+  const stem = (w) => end(stem1(w)), stem1 = (w) => { if (SYN[w]) return SYN[w]; let s = w; if (s.length > 4) s = s.replace(/ies$/, 'y').replace(/(ss|x|ch|sh)es$/, '$1').replace(/([^s])s$/, '$1'); else if (s.length === 4) s = s.replace(/([^su])s$/, '$1'); if (s.length > 5) s = s.replace(/(ing|ed)$/, ''); if (/([bdgmnpt])\1$/.test(s)) s = s.slice(0, -1); return SYN[s] || s; };
+  const plain = (t) => String(t || '').toLowerCase().replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/['\u2019`]/g, '').replace(/(\d)([a-z])/g, '$1 $2').replace(/([a-z])(\d)/g, '$1 $2').replace(/[^a-z0-9.%]+/g, ' ').replace(/\.(?!\d)/g, ' ').trim();
+  const toks = (t) => plain(t).split(/\s+/).filter((w) => w && (!STOP.has(w) || KEEP[w])).map(stem);
+  /* one letter off, or two swapped, still counts in longer words */
+  const near = (a, b) => { if (a === b) return true; if (a.length < 6 && b.length < 6 || a.length < 5 || b.length < 5 || /\d/.test(a + b) || Math.abs(a.length - b.length) > 1) return false; let n = 0; while (n < a.length && a[n] === b[n]) n++; const x = a.slice(n), y = b.slice(n); return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2)); };
+  /* the first letter is rarely the typo, and 'point' is not 'print' */
+  const has = (l, w) => l.some((y) => near(w, y));
+  const HOW = /^(?:so |and |ok |okay )*(how (?:do|does|can|to|would|should|did)\b|can (?:i|we|you)\b|what do i do|what happens|what if|why\b|.*\bwhat (?:do|should) (?:i|we) do\b|what (?:does|is a|is an|is the difference)\b)/;
+  const ASKS = [['where', /\b(where|wheres|location|find|which (?:bin|shelf)|what (?:bin|shelf))\b/], ['who', /\bwho\b|\bhistory\b|\bwhen (?:was|did|were)\b.*\b(take|took|taken|used|counted)\b/], ['par', /\bpar\b|supposed to have|should (?:we|there|i) (?:have|be)/], ['way', /\b(on order|ordered|on the way|coming in|arriving|arrive|arrived)\b/], ['many', /\b(how many|how much|do we have|have any|got any|are there any|any left|in stock|left)\b/]];
+  const DROP = 'where find spot shelf bin how many much left stock have any history take put count last par supposed suppose order ordered way coming arriv arrive both ridgeway darrio rw keep kept store stored locate site item supply right now today currently still ever'.split(' ').map((w) => stem(w)), LISTW = new Set(DROP), XW = new Set('expiration expired expiring expires expire day date soon next week month outdated old when time go bad'.split(' ').flatMap((w) => [w, stem(w)])), LOW = new Set('low out short run running empty zero need due restock below under anything everything all thing week soon list'.split(' ').map((w) => stem(w)));
+
+  const card = (i, k, ask) => {
+    const s = i[k]; if (!s.k && !s.h) return `<b>${SN[k]}</b> doesn\u2019t keep it`;
+    const q = `${s.h}${i.u ? ' ' + E(i.u) : ''}`, b = s.b ? (/\d/.test(s.b) ? (/,/.test(s.b) ? 'bins ' : 'bin ') : 'shelf ') + E(s.b) : '';
+    return ask === 'where' ? `<b>${SN[k]}:</b> ${b || 'no bin set yet'}${s.h ? `, ${q} there` : ', none there right now'}` : ask === 'par' ? `<b>${SN[k]}:</b> par is ${s.p || 'not set'}, ${q} there now` : `<b>${SN[k]}:</b> ${q}${s.p ? ` of ${s.p}` : ''}${b ? `, ${b}` : ''}${!s.h && s.k ? ' <b class="red">Out</b>' : ''}`;
+  };
+  const about = (i, ask, site, cx) => {
+    if (ask === 'exp') return { t: `<p><b>${E(i.n)}</b></p>` + (site ? [site] : ['r', 'd']).filter((k) => i[k].k || i[k].h).map((k) => `<p><b>${SN[k]}:</b> ${i[k].v ? 'doesn\u2019t expire' : (i[k].x || []).length ? i[k].x.map(([d, n]) => `${n} ${left(d) < 0 ? '<b class="red">expired</b>' : 'expire'} ${dT(d)}`).join(', ') : i[k].h ? 'no dates entered yet' : 'none there'}</p>`).join(''), go: [cx.open(i)].filter(Boolean), hit: i.id };
+    const ks = site ? [site] : ['r', 'd'], go = [cx.open(i)]; if (ask === 'who' && cx.hist) go.unshift(cx.hist(i));
+    let t = `<p><b>${E(i.n)}</b></p>` + ks.map((k) => `<p>${card(i, k, ask)}</p>`).join('');
+    if (ask === 'way') t = `<p><b>${E(i.n)}</b></p><p>${i.w ? `${i.w} on the way.` : 'None on order right now.'}</p>`; else if (i.w && ask !== 'where') t += `<p>${i.w} more on the way.</p>`;
+    if (ask === 'who') t = `<p><b>${E(i.n)}</b></p><p>${cx.hist ? 'Every change is in its history, with the name and time.' : 'Cadre can see who took what in the main app.'}</p>`;
+    const f = ks.filter((k) => i[k].f); if (f.length && ask !== 'who') t += `<p class="mute">The count at ${f.map((k) => SN[k]).join(' and ')} may be off. It\u2019s waiting to be counted.</p>`;
+    return { t, go: go.filter(Boolean), hit: i.id };
+  };
+  const day = (d) => new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)), dT = (d) => day(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), left = (d) => Math.round((day(d) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+  const list = (l, f, n = 8) => `<ul>${l.slice(0, n).map((i) => `<li>${f(i)}</li>`).join('')}</ul>${l.length > n ? `<p>And ${l.length - n} more.</p>` : ''}`;
+
+  /* items whose name has the words asked for */
+  const items = (ws, all) => {
+    const c = ws.filter((w) => !LISTW.has(w)); if (!c.length) return { l: [], cov: 0, c };
+    const r = all.map((i) => { const a = i._a || (i._a = toks(i.n)), b = i._b || (i._b = toks(i.n + ' ' + (i.o || ''))), m = c.filter((w) => has(b, w)), real = m.filter((w) => /[a-z]{2}/.test(w) && !/^(ml|mm|cm|in|fr|gm|mg|oz|size|ga)$/.test(w)); return { i, cov: m.length / c.length, nm: a.length ? a.filter((w) => c.some((x) => near(x, w))).length / a.length : 0, real: real.length }; }).filter((x) => x.real && x.cov >= .6).sort((x, y) => y.cov - x.cov || y.nm - x.nm);
+    if (!r.length) return { l: [], cov: 0, c }; const top = r[0]; return { l: r.filter((x) => x.cov === top.cov && (top.nm < 1 || x.nm === 1)).map((x) => x.i), cov: top.cov, nm: top.nm, c };
+  };
+
+  /* written answers: [[questions], answer, [button, words]] */
+  const build = (kb) => {
+    const e = []; kb.forEach((x, n) => (x[0] || []).forEach((q) => e.push({ n, q, w: [...new Set(toks(q))] }))); const df = {}; e.forEach((x) => x.w.forEach((w) => df[w] = (df[w] || 0) + 1));
+    const N = e.length, idf = (w) => Math.log(1 + N / (df[w] || .5)); return { kb, e, idf };
+  };
+  const match = (ix, ws) => {
+    const w = [...new Set(ws)], sum = (l) => l.reduce((t, x) => t + ix.idf(x) ** 2, 0), A = sum(w), best = {}; if (!A) return [];
+    ix.e.forEach((x) => { if (!x.w.length) return; const m = x.w.filter((y) => w.includes(y)), f = x.w.filter((y) => !w.includes(y) && has(w, y)); if (!m.length && !f.length) return; const s = Math.min(1, (sum(m) + sum(f) * .6) / Math.sqrt(A * sum(x.w))); if (!best[x.n] || s > best[x.n].s) best[x.n] = { n: x.n, s, q: x.q }; });
+    return Object.values(best).sort((a, b) => b.s - a.s);
+  };
+
+  /* small talk. Each line only fits a question that is about the cat, so it never gets in the way of a real one */
+  const CHAT = [
+    [/^(hi+|hello+|hey+|yo|howdy|sup|hiya|greetings|good (morning|afternoon|evening))( there)?( (stat|cat|kitty|buddy))?$/, ['Hey! What are we looking for?', 'Hi! I was just sitting here guarding the chest seals.', 'Hello, human. How can I help?', 'Hey there. Ask me anything about supplies. Or tuna.'], 1],
+    [/^(whats up|what up|wassup|what are you doing|what you doing|wyd)( (stat|cat))?$/, ['Counting things. Napping. Mostly napping.', 'Just watching the shelves. Somebody has to.', 'Living the dream. One of my nine.']],
+    [/^how (are|r) (you|u|ya)( doing| today| feeling)*$|^how(s| is) it going$|^hows your day$/, ['Fully stocked and ready to go.', 'Purring along. How can I help?', 'Better than a bin that\u2019s below par.']],
+    [/\b(whats|what is|do you have) (your|ur|a) (full |real |first |last )?name\b|^who (are|r) (you|u)$|^whos stat$|^who is stat$/, ['I\u2019m Stat, the supply cat. It means \u201cright away,\u201d which is how fast I find things. And how fast I show up for dinner.', 'Stat. Just Stat. Like Cher, but with whiskers.', 'I\u2019m Stat. I run the store room. The humans think they do.'], 1],
+    [/\bwhy\b.*\b(your name|(you|u) (called|named)|named? stat)\b|what does (stat|your name) mean/, ['In medicine, \u201cstat\u201d means right away. My parents had high hopes.']],
+    [/\b(your|ur) (favorite|favourite|fav) colou?r\b|\bwhat colou?r (do you like|are you)\b/, ['Yellow. It matches my eyes and the big button.', 'Black. It goes with everything I own, which is fur.', 'Any color except red. Red means something is low.']],
+    [/\b(your|ur) (favorite|favourite|fav) (food|snack|meal|treat|drink)\b|\bwhat do (you|u) (eat|drink|like to eat)\b|\b(are you|you) hungry\b/, ['Tuna. I checked, and we don\u2019t stock it. I put in a request.', 'Whatever you\u2019re having.', 'Tuna. My par level is 12 cans. I\u2019m at zero.']],
+    [/\b(your|ur) (favorite|favourite|fav) (item|supply|supplies|thing|bin|shelf)\b/, ['Boxes. Any size. If it fits, I sits.', 'IV tubing. It\u2019s basically fancy string.', 'The empty bins. Prime nap real estate.']],
+    [/\b(your|ur) (favorite|favourite|fav) (site|place|store ?room)\b|\b(ridgeway or darrio|darrio or ridgeway).*\b(better|best|favorite|prefer|like)\b|\bdo you (like|prefer) (ridgeway|darrio)\b/, ['Darrio has more shelves to climb. Don\u2019t tell Ridgeway.', 'I love both of my store rooms equally. It\u2019s in my contract.']],
+    [/\b(your|ur) (favorite|favourite|fav) (song|music|band|movie|show|book|game|sport|team|animal|day|holiday)\b/, ['Anything with a cat in it.', 'Hard to say. I usually sleep through it.', 'I\u2019ll need a nap before I can answer that.']],
+    [/\bjokes?\b|\b(make me laugh|say something funny|be funny|tell me something funny)\b/, ['Why did the tourniquet get invited to every party? It really knows how to hold things together.', 'What\u2019s a cat\u2019s favorite supply? Anything on the edge of the shelf.', 'I had a joke about an empty bin, but there\u2019s nothing in it.', 'Why did the bougie get the job? It was great at making connections.', 'I tried to tell the IV bag a joke. It just hung there.', 'Why don\u2019t cats do inventory? We lose count after the first nap.']],
+    [/\b(cat|fun|random) facts?\b|\btell me (something|a fact)( interesting| cool| random)?$/, ['Cats sleep 12 to 16 hours a day. I\u2019m making an exception for you.', 'A group of cats is called a clowder. A group of missing syringes is called a Monday.', 'Every cat\u2019s nose print is different, like a fingerprint. So yes, I know who took the last one.']],
+    [/\b(why|how come)\b.*\b(you|your|ur|u|stat|the cat)\b.*\b(fra[sz]z?led|hair|fur|cra[sz]y|cra[sz]ed|messy|spiky|wired|shocked|electrocuted|scared|poofy|puffy|like that|like this|twitch\w*|eyes)\b|\bwhat(s| is| has)? (happened|wrong) (to|with) (you|u|your (hair|fur|face)|stat|the cat)$|\b(your|ur|stats?) (back ?)?story\b|\b(shock|zap) (you|u|stat|the cat|him)( again)?$|\b(did|were) (you|u) (get )?(shocked|zapped|electrocuted)\b|^(are|r) (you|u) (ok|okay|alright|all right)$/, ['Someone yelled \u201cStat!\u201d I thought they were calling me. They were calling for the defibrillator.', 'They said \u201cclear.\u201d I thought they meant the shelf, so I sat on it.', 'The pads were warm and I needed a nap. In my defense, nobody labeled them \u201cnot a bed.\u201d', 'I pushed the button with the lightning bolt on it. I\u2019m a cat. You put a button in front of me.', 'Two hundred joules. My fur never went back down, but I haven\u2019t needed coffee since.'], 0, 1],
+    [/\bhow old are (you|u)\b|\b(your|ur) (age|birthday)\b|\bwhen were you born\b/, ['Old enough to count, too young to reach the top shelf.', 'It\u2019s rude to ask a cat that. I\u2019m on life three.']],
+    [/\bwhere (do|did) (you|u) (live|sleep|come from)\b|\bwhere are you( from| right now)?$/, ['The store room. The rent is great and the boxes are free.', 'On the top shelf, where nobody dusts.']],
+    [/\b(who|what) (made|built|created|trained) (you|u)\b|\bwhos your (boss|owner|dad|mom)\b/, ['The CCATT Advance cadre. I let them think they\u2019re in charge.', 'I report to Course-Ops. They report to my food bowl.']],
+    [/\bare (you|u) (a |an )?(real|ai|robot|bot|human|person|cat|dog|alive|computer)\b/, ['I\u2019m a supply cat. I know the how-to guide and what\u2019s on the shelves. If I don\u2019t know something, I\u2019ll say so.', 'I\u2019m 100% cat. Well, 100% drawing of a cat. The supply answers are real, though.'], 1],
+    [/\bwhat (can|do) (you|u) (do|know)( about)?$|^what (can|should) i ask( you)?$|^help( me)?$/, ['I can tell you where something is, how many are left, and how to do things in the app. I also accept compliments.'], 1],
+    [/\b(can|may) i (pet|hold|hug) (you|u)\b|\b(pets?|scratches|boops?) (the cat|stat|you)\b|^(pet|boop|pspsps+|here kitty( kitty)*)$/, ['*purrs* Okay, that\u2019s enough. Back to work.', 'You may. Three pets, then I bite. Those are the rules.']],
+    [/^(i )?(love|like) (you|u|stat|this cat)( stat| so much)*$|\b(will you )?marry me\b|\bare (you|u) (single|married)\b|\bdo you (love|like) me\b/, ['I like you too. You scan things before you take them, right?', 'That\u2019s sweet. I\u2019m married to my work.']],
+    [/^(youre?|you are|ur|stat is|this cat is) (so |very |really |the )?(cute|cool|awesome|great|funny|smart|best|amazing|adorable|pretty|good)( cat| kitty)?$|^(good|nice|pretty) (cat|kitty|job|stat|work)$|\bwhos a good (cat|kitty|boy|girl)\b/, ['I know. But please, keep going.', 'Flattery works on me. What do you need?', 'It\u2019s me. I\u2019m the good cat.']],
+    [/^(youre?|you are|ur|stat is|this cat is) (so |very |really |a |an )*(dumb|stupid|useless|bad|wrong|ugly|lame|mean|annoying)( cat)?$|^(bad cat|i hate you|you suck)$/, ['Ouch. I\u2019m going to go knock something off a shelf.', 'Noted. I\u2019ll be thinking about that during my nap.']],
+    [/^(meow+|mew|purr+|mrow|miau)( meow+)*$/, ['Meow. Finally, someone who speaks the language.', 'Meow meow. That means \u201cplease scan what you take.\u201d']],
+    [/^(woof|bark|ruff)( (woof|bark|ruff))*$|\bdo you like dogs\b/, ['Wrong department.', 'Dogs are fine. They just don\u2019t have the focus for inventory.']],
+    [/^(thanks|thank (you|u)|thx|ty|appreciate it)\b(?!.*\b(where|how|what)\b)/, ['Anytime. Meow.', 'You got it.', 'No problem. Tips are accepted in tuna.']],
+    [/^(bye+|goodbye|good ?night|see (you|ya)( later)?|later|gotta go|peace)( (stat|cat|kitty))?$/, ['Bye! Scan before you go.', 'See you. I\u2019ll be here. I live here.']],
+    [/^(sorry|my bad|oops)( (stat|cat))?$/, ['All good. If you scanned the wrong thing, there\u2019s an Undo for that.']],
+    [/\bmeaning of life\b|\bis there a god\b|\bwhat is love\b/, ['Naps, tuna, and an accurate count.']],
+    [/^(im|i am) (so |really |very )?(bored|tired|sleepy|hungry|stressed|sad|exhausted)$/, ['Same. A nap fixes most things. So does a snack.', 'Hang in there. You\u2019re doing better than you think.']],
+    [/^(sing|dance|do a (trick|flip|dance)|sing (me )?a song|roll over|sit)( for me)?$/, ['I\u2019m a cat. I don\u2019t take requests. Unless it\u2019s for a new supply item.', 'I just did. You blinked.']],
+    [/^(lol|haha+|hehe+|lmao|thats funny|good one|ha)$/, ['I\u2019m here all week.', 'Thank you. I\u2019ve been working on that one.']]
+  ], said = {};
+  const chat = (p, cx) => { const n = CHAT.findIndex((x) => x[0].test(p)); if (n < 0) return null; const l = CHAT[n][1]; said[n] = said[n] == null ? CHAT[n][3] ? 0 : Math.floor(Math.random() * l.length) : (said[n] + 1) % l.length; return { t: `<p>${l[said[n]]}</p>`, ask: CHAT[n][2] ? cx.tips : [], small: 1, chat: n, zap: CHAT[n][3] }; };
+  const ask = (q, all, ix, cx) => {
+    const p = plain(q), ws = toks(q); if (!p) return { t: '<p>Type a question first.</p>', none: 1 };
+    const own = ix.kb.findIndex((x) => x[3] && x[0].some((y) => plain(y) === p)); if (own >= 0) return answer(ix, [{ n: own, s: 1 }]);   /* taught word for word */
+    const site = /\b(ridgeway|rw)\b/.test(p) && !/\bdarr?ii?o\b/.test(p) ? 'r' : /\bdarr?ii?o\b/.test(p) && !/\b(ridgeway|rw)\b/.test(p) ? 'd' : '', how = HOW.test(p), at = site ? ` at ${SN[site]}` : '', ks = site ? [site] : ['r', 'd'];
+    if (/\b(dose|dosage|dosing|mcg|mg kg|contraindicat\w*|indication\w*|side effects?|drip rate|titrat\w*|treat(ing|ment)?|diagnos\w*)\b/.test(p)) return { t: '<p>I only know supplies, not patient care. Use your protocols or ask your instructor.</p>', small: 1 };
+    const ch = chat(p, cx); if (ch) return ch;
+    /* what is in a bin */
+    const bin = /\b(?:in|bin|shelf|spot)\b(?: bin| shelf)? ([a-z]{1,2}) (\d{1,2})\b/.exec(p) || /^([a-z]{1,2}) (\d{1,2})$/.exec(p);
+    if (bin && !how) { const s = bin[1].toUpperCase() + '-' + bin[2], l = []; ks.forEach((k) => all.forEach((i) => { if (String(i[k].b || '').split(', ').includes(s)) l.push([i, k]); })); if (l.length || /\bbin\b|^[a-z]{1,2} \d+$/.test(p)) return { t: l.length ? `<p>Bin <b>${s}</b>:</p><ul>${l.slice(0, 10).map(([i, k]) => `<li>${E(i.n)}, ${i[k].h} at ${SN[k]}</li>`).join('')}</ul>` : `<p>Nothing is assigned to bin <b>${s}</b>${at}.</p>`, go: l.length === 1 ? [cx.open(l[0][0])] : [] }; }
+    if (cx.exp && !how && /\b(expir\w*|out of date|outdated)\b/.test(p)) {
+      const h = items(toks(p.replace(/\b\d+ days?\b/g, ' ')).filter((w) => !XW.has(w)), all); if (h.l.length === 1 && h.cov >= .6) return about(h.l[0], 'exp', site, cx);
+      if (h.l.length > 1 && h.cov === 1) return { t: '<p>Which one?</p>', ask: h.l.slice(0, 6).map((i) => [`When does ${i.n} expire` + (site ? ' at ' + SN[site] : ''), i.n, i.id, 'exp', site]) };
+      if (!h.c.length) { const m = /(\d+) days?/.exec(p), old = /\bexpired\b|out of date|outdated/.test(p) && !m, D = m ? +m[1] : /month/.test(p) ? 30 : /week/.test(p) ? 7 : 90, l = all.flatMap((i) => ks.flatMap((k) => i[k].v ? [] : (i[k].x || []).map(([d, n]) => ({ i, k, d, n, y: left(d) })))).filter((x) => old ? x.y < 0 : x.y <= D).sort((a, b) => a.y - b.y);
+        return { t: l.length ? `<p>${old ? 'Expired' : `Expired or expiring in ${D} days`}${at}:</p>` + list(l, (x) => `<b>${E(x.i.n)}</b>, ${x.n} at ${SN[x.k]}, ${dT(x.d)}`) : `<p>Nothing ${old ? 'has expired' : `expires in the next ${D} days`}${at}, going by the dates entered.</p>`, go: cx.expGo ? [cx.expGo] : [], list: 1 }; }
+    }
+    const it = items(ws, all), kind = (ASKS.find(([, r]) => r.test(p)) || [''])[0], kb = match(ix, ws), top = kb[0];
+    const L = !how && !it.c.some((w) => !LOW.has(w)) && cx.lists ? cx.lists(p, ks, at, list, SN) : null; if (L) return L;
+    const lk = top && ix.kb[top.n][3];   /* the unit's own answers win */
+    if (top && lk && top.s > .6) return answer(ix, kb);
+    if (!how && !(top && top.s > .92 && it.cov < 1)) {
+      if (it.l.length && (it.cov === 1 || kind)) {
+        if (it.l.length === 1) return about(it.l[0], kind, site, cx);
+        const ex = it.l.length <= 6 ? it.l : it.l.slice(0, 6); return { t: `<p>${it.l.length > 6 ? `${it.l.length} items match. Here are the first 6.` : 'Which one?'}</p>`, ask: ex.map((i) => [`${({ where: 'Where is', many: 'How many', par: 'Par for', who: 'Who took', way: 'On order:' })[kind] || ''} ${i.n}`.trim() + (site ? ' at ' + SN[site] : ''), i.n, i.id, kind, site]) };
+      }
+    }
+    if (top && top.s >= .5) return answer(ix, kb);
+    if (it.l.length && (it.cov === 1 || it.nm === 1)) return it.l.length === 1 ? about(it.l[0], kind, site, cx) : { t: '<p>Which one?</p>', ask: it.l.slice(0, 6).map((i) => [i.n, i.n, i.id, kind, site]) };
+    const g = kb.filter((x) => x.s >= .27).slice(0, 3); if (g.length) return { t: '<p>I\u2019m not sure. Did you mean one of these?</p>', ask: g.map((x) => [ix.kb[x.n][0][0], ix.kb[x.n][0][0]]), none: 1, miss: 2 };
+    return { t: `<p>I don\u2019t know that one.</p>`, go: [], none: 1, miss: 1 };
+  };
+  const answer = (ix, kb) => { const x = ix.kb[kb[0].n], o = kb.slice(1, 3).filter((y) => y.s > .55 && y.s > kb[0].s * .8); return { t: x[1], go: x[2] ? [x[2]] : [], ask: o.map((y) => [ix.kb[y.n][0][0], ix.kb[y.n][0][0]]), n: kb[0].n, s: kb[0].s }; };
+  return { ask, build, about, toks, esc: E };
+})();
+
+var STAT_KB_S = [
+  [['How do I take something out?', 'take supplies', 'use an item', 'how do I use this', 'how do I scan', 'sign out supplies'], '<p>Type your rank and name, pick <b>Take out</b> and your site, then start the camera and point at the label. Set how many and submit.</p>'],
+  [['How do I put something back?', 'put unused supplies back', 'return extra supplies', 'put in'], '<p>Pick <b>Put in</b> and your site, scan the label, set how many and submit. If it asks, choose <b>Putting it back</b>.</p>'],
+  [['How do I move supplies between sites?', 'move from Darrio to Ridgeway'], '<p>Pick <b>Move</b>, check the from and to sites, then scan. Don\u2019t take out at one site and put in at the other.</p>'],
+  [['How do I undo a mistake?', 'undo a scan', 'I scanned the wrong thing', 'entered the wrong number', 'took out too many by accident'], '<p>Find the scan under <b>This session</b> and tap its <b>Undo</b>. If it isn\u2019t there anymore, tell cadre which item so they can count it.</p>'],
+  [['What if the label wont scan?', 'camera wont scan', 'barcode wont read', 'cant scan the label', 'camera is blocked', 'why wont the camera work', 'torn label'], '<p>Move closer so only one label shows, and tap the light. Still no luck? Tap <b>Find it by name</b> under the camera.</p>'],
+  [['What happens with no signal?', 'does it work without signal', 'lost connection', 'phone has no service', 'are my scans saved'], '<p>Keep scanning. Your phone holds the scans and sends them when the signal is back. Nothing counts twice.</p>'],
+  [['What if I take more than the app shows?', 'app says zero but there are some there', 'count is wrong', 'number does not match the shelf'], '<p>Enter what you really take. The count stops at 0 and cadre get a note to count that bin.</p>'],
+  [['The barcode isnt in the list', 'unknown barcode'], '<p>Scan the label on the shelf, not the package. If that is the label, show cadre so they can link it.</p>'],
+  [['What if I forgot to scan something?', 'didnt scan', 'forgot to log'], '<p>Scan it now if you know how many. If you\u2019re not sure, tell cadre so they can count the bin.</p>'],
+  [['What if it is empty?', 'we are out of something', 'bin is empty', 'something ran out'], '<p>Ask me where it is. I\u2019ll tell you if the other site has some. Then let cadre know.</p>'],
+  [['Do I need a PIN?', 'what is the pin', 'forgot the pin'], '<p>You don\u2019t need a PIN to scan. The buttons at the bottom are for cadre and Course-Ops, and I can\u2019t give out PINs.</p>'],
+  [['Which site do I pick?', 'ridgeway or darrio', 'what do the label colors mean', 'yellow or black label'], '<p>Pick where the shelf is. The label tells you: a yellow side is <b>Ridgeway</b> and a black side is <b>Darrio</b>. Scanning the QR code picks it for you.</p>'],
+  [['What does par mean?', 'par number on the label'], '<p>Par is how many should be on that shelf when it\u2019s full.</p>'],
+  [['Does the app track expiration dates?', 'expired supplies'], '<p>No. Check the package. If it\u2019s expired, set it aside and tell cadre.</p>'],
+  [['How do I change my name?', 'wrong name'], '<p>Type over it in the box at the top. Your phone remembers it.</p>'],
+  [['How do I scan the same item twice?', 'scan again', 'how many each scan'], '<p>Move the camera off the label, then back. Or scan once and set how many.</p>']
+];
+const STAT_XS = [
+  [['How do I enter an expiration date?', 'does the app track expiration dates', 'add an expiration date'], '<p>When you put something in, pick the date on the package before you submit. Leave it blank if you don\u2019t know.</p>'],
+  [['What if it is expired?', 'expired supplies', 'something expired'], '<p>Don\u2019t use it. Set it aside and tell cadre so they can take it off the list.</p>']
+];
+/* the cat answers questions here too, from the student answers and the list on this phone */
+var SAY=[],statIx=null,askA=[];
+function sayIs(l){SAY=l;statIx=null;try{localStorage.setItem('ccattSay',JSON.stringify(l))}catch(e){}}
+try{expOn=localStorage.getItem('ccattExp')==='1';SAY=JSON.parse(localStorage.getItem('ccattSay')||'[]')||[]}catch(e){}
+function statGo(){if(!statIx)statIx=Stat.build(SAY.map(function(x){return[String(x[0]).split(/[\n;]+/).map(function(y){return y.trim()}).filter(Boolean),String(x[1]).split(/\n+/).filter(function(y){return y.trim()}).map(function(y){return'<p>'+esc(y)+'</p>'}).join(''),null,1]}).filter(function(x){return x[0].length&&x[1]}).concat(expOn?STAT_XS:[],STAT_KB_S.filter(function(x){return!expOn||x[0][0]!=='Does the app track expiration dates?'})));return statIx}
+function statL(){return Object.keys(items).map(function(k){var i=items[k],a=function(s){var R=s==='Ridgeway',c=cInfo(i,s);return{h:R?i.r:i.d,p:R?i.pr:i.pd,b:c.s||'',k:kept(i,s),f:c.f,x:xLots(i,s),v:expOn&&i.e&&i.e.v}};return{id:i.b,n:i.n,o:'',u:'',w:i.o||0,r:a('Ridgeway'),d:a('Darrio')}})}
+var statCx={open:function(i){return['f:'+i.id,'Scan it by name']},hist:null,lists:null,get exp(){return expOn},lost:'Ask cadre.',get tips(){var k=Object.keys(items).filter(function(b){return items[b].sr||items[b].sd})[0];return(k?['Where is '+items[k].n+'?']:[]).concat(['How do I take something out?','How do I undo a mistake?','What happens with no signal?']).map(function(q){return[q,q]})}};
+function askRow(q,a){var L=$('#askL'),n=askA.push(a)-1;if(q){var d=document.createElement('div');d.className='askq';d.textContent=q}var e=document.createElement('div');e.className='aska';
+ e.innerHTML=a.t+(a.go&&a.go.length?'<div class="askc">'+a.go.map(function(g){return'<button data-ag="'+esc(g[0])+'">'+esc(g[1])+'</button>'}).join('')+'</div>':'')+(a.ask&&a.ask.length?'<div class="askc">'+a.ask.map(function(x,m){return'<button data-aq="'+n+':'+m+'">'+esc(x[1])+'</button>'}).join('')+'</div>':'');L.prepend(e);if(d)L.prepend(d);L.scrollTop=0;if(q)$('#askQ').blur()}
+var maybe='',missBusy=false;
+function missL(){try{var l=JSON.parse(localStorage.getItem('ccattMiss')||'[]');return Array.isArray(l)?l:[]}catch(e){return[]}}
+function missSet(l){try{localStorage.setItem('ccattMiss',JSON.stringify(l.slice(-20)))}catch(e){}}
+function missSend(){var l=missL();if(!l.length||missBusy||navigator.onLine===false)return;missBusy=true;call({action:'miss',list:l}).then(function(){missBusy=false;missSet(missL().slice(l.length));if(missL().length)missSend()}).catch(function(e){missBusy=false;if(!e.net&&!e.busy)missSet(missL().slice(l.length))})}
+function missed(q){missSet(missL().concat([q]));missSend()}
+function maybeOut(){var q=maybe;maybe='';if(q)missed(q)}
+function askIt(q){var r=Stat.ask(q,statL(),statGo(),statCx);maybeOut();if(r.miss===1)missed(q);else if(r.miss)maybe=q;askRow(q,r);if(r.zap)zapCat()}
+function askOff(){maybeOut();$('#ask').hidden=true;document.body.style.overflow='';$('#askQ').blur()}
+$('#askOpen').querySelector('g').innerHTML=Puss.sit(2.9,0);
+$('#askOpen').onclick=function(){if(busy)return;popOff();$('#ask').hidden=false;document.body.style.overflow='hidden';if(!$('#askL').firstChild)askRow('',{t:'<p>Ask me where something is or how to do something.</p>',ask:statCx.tips});Puss.run($('#askC g'),zapped?Puss.fraz:Puss.zap);zapped=true};
+var zapped=false;function zapCat(){Puss.run($('#askC g'),Puss.zap)}$('#askC').onclick=zapCat;
+$('#askNo').onclick=askOff;$('#askF').onsubmit=function(e){e.preventDefault();var q=$('#askQ').value.trim();if(!q)return;$('#askQ').value='';askIt(q)};
+$('#askL').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.ag){askOff();lastCode='';pauseUntil=0;handle(b.dataset.ag.slice(2));return}var v=b.dataset.aq.split(':'),x=askA[v[0]].ask[v[1]];maybe='';if(x[2]&&items[x[2]]){var i=statL().filter(function(y){return y.id===x[2]})[0];askRow(x[0],Stat.about(i,x[3],x[4],statCx))}else askIt(x[0])});
 /* ---------- find by name: for a label that is torn, missing or won't scan ---------- */
 function near1(a,b){if(Math.abs(a.length-b.length)>1)return false;var n=0,x,y;while(n<a.length&&a[n]===b[n])n++;x=a.slice(n);y=b.slice(n);return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2)}
 function fnd(){var t=($('#fQ').value||'').trim().toLowerCase(),w=t.split(/\s+/).filter(Boolean),a=mode==='xfer'&&!binOn&&!cntOn?from:area,L=t?look(t.toUpperCase())||look(t):null,sq=function(x){return x.replace(/[^a-z0-9. ]/g,'')},all=Object.keys(items).map(function(k){return items[k]}),has=function(i,x){var h=(i.n+' '+i.b+' '+cInfo(i,a).s).toLowerCase(),q=sq(x);return h.indexOf(x)>=0||q.length>2&&sq(h).indexOf(q)>=0},l=all.filter(function(i){return w.every(function(x){return has(i,x)})});
