@@ -242,7 +242,7 @@ function call(body){var ac=window.AbortController?new AbortController():null,t=s
 function sync(t,bad){var e=$('#sync');e.textContent=t;e.className='sync'+(bad?' bad':/wait|Conn/.test(t)?' wait1':'')}
 /* ---------- item list, with a copy kept on the phone ----------
    r0/d0 = numbers from the sheet; r/d = those numbers plus the scans still waiting on this phone */
-var VER=17,once=false,listAt=0,gen=0;
+var VER=18,once=false,listAt=0,gen=0;
 function setItems(l){items={};ALT={};l.forEach(function(i){if(i.r0==null){i.r0=i.r;i.d0=i.d}items[i.b]=i;var n=normC(i.b);if(!ALT[n])ALT[n]={b:i.b,m:1};(i.x||[]).forEach(function(a){ALT[normC(a[0])]={b:i.b,m:Math.max(1,+a[1]||1)}})});Object.keys(items).forEach(recount)}
 function keepItems(){try{localStorage.setItem('ccattItems',JSON.stringify({at:listAt,once:once,cnt:cntDays,l:Object.keys(items).map(function(k){return items[k]})}))}catch(e){}}
 function hhmm(t){var d=new Date(t),o={hour:'numeric',minute:'2-digit'};if(d.toDateString()!==new Date().toDateString()){o.month='short';o.day='numeric'}return d.toLocaleString([],o)}
@@ -845,7 +845,7 @@ var Stat = (() => {
   const card = (i, k, ask) => {
     const s = i[k]; if (!s.k && !s.h) return `<b>${SN[k]}</b> doesn\u2019t keep it`;
     const q = `${s.h}${i.u ? ' ' + E(i.u) : ''}`, b = s.b ? (/\d/.test(s.b) ? (/,/.test(s.b) ? 'bins ' : 'bin ') : 'shelf ') + E(s.b) : '';
-    return ask === 'where' ? `<b>${SN[k]}:</b> ${b || 'no bin set yet'}${s.h ? `, ${q} there` : ', none there right now'}` : ask === 'par' ? `<b>${SN[k]}:</b> par is ${s.p || 'not set'}, ${q} there now` : `<b>${SN[k]}:</b> ${q}${s.p ? ` of ${s.p}` : ''}${b ? `, ${b}` : ''}${!s.h && s.k ? ' <b class="red">Out</b>' : ''}`;
+    return ask === 'where' ? `<b>${SN[k]}:</b> ${b || 'no bin set yet'}${s.h ? `, ${q} there` : ', none there right now'}` : ask === 'par' ? `<b>${SN[k]}:</b> par is ${s.p || (s.z ? 0 : 'not set')}, ${q} there now` : `<b>${SN[k]}:</b> ${q}${s.p ? ` of ${s.p}` : ''}${b ? `, ${b}` : ''}${!s.h && s.k ? ' <b class="red">Out</b>' : ''}`;
   };
   const about = (i, ask, site, cx) => {
     if (ask === 'exp') return { t: `<p><b>${E(i.n)}</b></p>` + (site ? [site] : ['r', 'd']).filter((k) => i[k].k || i[k].h).map((k) => `<p><b>${SN[k]}:</b> ${i[k].v ? 'doesn\u2019t expire' : (i[k].x || []).length ? i[k].x.map(([d, n]) => `${n} ${left(d) < 0 ? '<b class="red">expired</b>' : 'expire'} ${dT(d)}`).join(', ') : i[k].h ? 'no dates entered yet' : 'none there'}</p>`).join(''), go: [cx.open(i)].filter(Boolean), hit: i.id };
